@@ -286,7 +286,6 @@
     .answer-content p { margin-bottom: 12px; }
     .answer-content p:last-child { margin-bottom: 0; }
 
-    /* Блоки кода */
     .code-box {
       background: #090a0e;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -327,6 +326,71 @@
       border-radius: 5px;
       font-family: monospace;
       font-size: 14px;
+    }
+    .ai-media-wrap {
+      margin-top: 8px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: #090a0e;
+      position: relative;
+    }
+    .ai-gen-img {
+      width: 100%;
+      max-height: 460px;
+      object-fit: cover;
+      display: block;
+    }
+    .video-stage {
+      width: 100%;
+      height: 300px;
+      overflow: hidden;
+      position: relative;
+      background: #000;
+    }
+    .video-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transform: scale(1);
+      transition: opacity 1.2s ease-in-out, transform 6s linear;
+    }
+    .video-frame.active {
+      opacity: 1;
+      transform: scale(1.12);
+    }
+    .video-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.65);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      z-index: 3;
+    }
+    .media-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      font-size: 12.5px;
+      color: #9ca3af;
+    }
+    .download-btn {
+      background: #ffffff;
+      color: #000000;
+      text-decoration: none;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
     }
 
     .bottom-dock {
@@ -430,7 +494,7 @@
     <div class="chat-inner" id="chatInner">
       <section class="hero" id="heroBlock">
         <h1>Чем помочь сегодня?</h1>
-        <p>ИИ-чат DanyaM AI • Нажми 🎙️ для голоса</p>
+        <p>ИИ-чат DanyaM AI • Текст, код, картинки и видео</p>
       </section>
     </div>
   </main>
@@ -477,7 +541,7 @@
 
   setTheme(localStorage.getItem('danyam_theme') || 'black');
 
-  // Микрофон
+  // Микрофон без всплывающих баннеров
   const micBtn = document.getElementById('micBtn');
   const queryInput = document.getElementById('queryInput');
   let recognition = null;
@@ -510,21 +574,15 @@
       queryInput.placeholder = 'Напишите или скажите...';
     };
 
-    recognition.onerror = (event) => {
+    recognition.onerror = () => {
       isRecording = false;
       micBtn.classList.remove('recording');
       queryInput.placeholder = 'Напишите или скажите...';
-      if (event.error === 'not-allowed') {
-        alert('Доступ к микрофону запрещён. Разрешите доступ в настройках браузера.');
-      }
     };
   }
 
   async function toggleMic() {
-    if (!recognition) {
-      alert('Ваш браузер не поддерживает голосовой ввод.');
-      return;
-    }
+    if (!recognition) return;
     if (isRecording) {
       recognition.stop();
       return;
@@ -534,11 +592,12 @@
       stream.getTracks().forEach(track => track.stop());
       recognition.start();
     } catch (err) {
-      alert('Не удалось получить доступ к микрофону. Разрешите использование микрофона для этого сайта.');
+      try {
+        recognition.start();
+      } catch (e) {}
     }
   }
 
-  // Чат
   const sendBtn = document.getElementById('sendBtn');
   const chatArea = document.getElementById('chatArea');
   const chatInner = document.getElementById('chatInner');
@@ -555,9 +614,10 @@
     chatInner.innerHTML = `
       <section class="hero" id="heroBlock">
         <h1>Чем помочь сегодня?</h1>
-        <p>ИИ-чат DanyaM AI • Нажми 🎙️ для голоса</p>
+        <p>ИИ-чат DanyaM AI • Текст, код, картинки и видео</p>
       </section>
     `;
+    sendBtn.disabled = false;
   }
 
   function copyCodeBlock(btn) {
@@ -603,6 +663,17 @@
     return processed;
   }
 
+  async function translatePromptToEn(ruText, baseHost) {
+    try {
+      const url = baseHost + encodeURIComponent('Translate this image prompt to detailed English, output ONLY the English prompt without quotes or explanations: ' + ruText);
+      const res = await fetch(url);
+      if (res.ok) {
+        const en = await res.text();
+        if (en && en.trim().length > 2) return en.trim();
+      }
+    } catch (e) {}
+    return ruText;
+  }
   async function askAI() {
     const rawQuery = queryInput.value.trim();
     if (!rawQuery) return;
@@ -630,31 +701,146 @@
     chatInner.appendChild(aiTurn);
     chatArea.scrollTop = chatArea.scrollHeight;
 
-    const nowStr = new Date().toLocaleString('ru-RU', { dateStyle: 'full', timeStyle: 'short' });
-    const dynamicSystem = systemPrompt + ' Текущая дата и время пользователя: ' + nowStr + '.';
-    chatHistory[0] = { role: 'system', content: dynamicSystem };
-
-    chatHistory.push({ role: 'user', content: rawQuery });
-    if (chatHistory.length > 13) {
-      chatHistory = [chatHistory[0], ...chatHistory.slice(-12)];
-    }
+    const lower = rawQuery.toLowerCase();
+    const isVideoReq = /(сделай|создай|сгенерируй|покажи).*(видео|ролик|анимац)|^видео\s/i.test(lower);
+    const isImageReq = /(нарисуй|сгенерируй|создай|покажи|сделай).*(картинк|изображен|фото|арт|рисунок)|^нарисуй\s/i.test(lower);
 
     const baseHost = 'https://text.' + 'pollinations.ai/';
+    const imgHost = 'https://image.' + 'pollinations.ai/prompt/';
     const thinkingTextEl = aiTurn.querySelector('.thinking-text');
 
-    try {
-      let aiReply = '';
-      const maxAttempts = 5;
+    let isDone = false;
+    const timer1 = setTimeout(() => {
+      if (!isDone && thinkingTextEl && !isImageReq && !isVideoReq) {
+        thinkingTextEl.textContent = 'Всё ещё думаю... ✨';
+      }
+    }, 5000);
 
-      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-        if (thinkingTextEl) {
-          if (attempt === 2) {
-            thinkingTextEl.textContent = 'Всё ещё думаю... ✨';
-          } else if (attempt >= 3) {
-            thinkingTextEl.textContent = 'Поиск занимает чуть больше времени... ✨';
-          }
+    const timer2 = setTimeout(() => {
+      if (!isDone && thinkingTextEl && !isImageReq && !isVideoReq) {
+        thinkingTextEl.textContent = 'Поиск занимает чуть больше времени... ✨';
+      }
+    }, 13000);
+
+    const cleanupTimers = () => {
+      isDone = true;
+      clearTimeout(timer1);
+      clearTimeout(timer2);
+    };
+
+    try {
+      if (isVideoReq) {
+        if (thinkingTextEl) thinkingTextEl.textContent = 'Генерирую видео-сцену... ✨';
+        const cleanDesc = rawQuery.replace(/(сделай|создай|сгенерируй|покажи|видео|ролик|анимацию)/gi, '').trim() || rawQuery;
+        const enPrompt = await translatePromptToEn(cleanDesc, baseHost);
+
+        const s1 = Math.floor(Math.random() * 99999);
+        const s2 = s1 + 17;
+        const s3 = s1 + 42;
+        const u1 = `${imgHost}${encodeURIComponent(enPrompt + ', cinematic wide shot, high detail')}?width=768&height=512&nologo=true&seed=${s1}`;
+        const u2 = `${imgHost}${encodeURIComponent(enPrompt + ', dynamic action mid shot, cinematic lighting')}?width=768&height=512&nologo=true&seed=${s2}`;
+        const u3 = `${imgHost}${encodeURIComponent(enPrompt + ', dramatic close up, 4k movie frame')}?width=768&height=512&nologo=true&seed=${s3}`;
+
+        await new Promise((resolve, reject) => {
+          const testImg = new Image();
+          testImg.onload = resolve;
+          testImg.onerror = reject;
+          testImg.src = u1;
+        });
+
+        cleanupTimers();
+        const stageId = 'vid_' + Date.now();
+        aiTurn.innerHTML = `
+          <div class="final-modes">
+            <span class="mode-chip">🎬 Видео-сцена готова</span>
+            <span class="mode-chip">DanyaM AI</span>
+          </div>
+          <div class="answer-card">
+            <div class="answer-content"><p>Вот сгенерированный видеоролик по запросу <strong>«${cleanDesc}»</strong>:</p></div>
+            <div class="ai-media-wrap">
+              <div class="video-stage" id="${stageId}">
+                <span class="video-badge">▶ AI VIDEO • 3 КАДРА</span>
+                <img src="${u1}" class="video-frame active" />
+                <img src="${u2}" class="video-frame" />
+                <img src="${u3}" class="video-frame" />
+              </div>
+              <div class="media-actions">
+                <span>Кинематографическая анимация</span>
+                <a class="download-btn" href="${u1}" target="_blank" download="danyam-video-frame.jpg">Открыть кадр ↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+
+        let idx = 0;
+        const stageEl = document.getElementById(stageId);
+        if (stageEl) {
+          const frames = stageEl.querySelectorAll('.video-frame');
+          setInterval(() => {
+            frames[idx].classList.remove('active');
+            idx = (idx + 1) % frames.length;
+            frames[idx].classList.add('active');
+          }, 3200);
         }
 
+        chatArea.scrollTop = chatArea.scrollHeight;
+        return;
+      }
+
+      if (isImageReq) {
+        if (thinkingTextEl) thinkingTextEl.textContent = 'Рисую картинку... ✨';
+        const cleanDesc = rawQuery.replace(/(нарисуй|сгенерируй|создай|покажи|сделай|картинку|изображение|фото|рисунок)/gi, '').trim() || rawQuery;
+        const enPrompt = await translatePromptToEn(cleanDesc, baseHost);
+        const seed = Math.floor(Math.random() * 999999);
+        const imgUrl = `${imgHost}${encodeURIComponent(enPrompt)}?width=768&height=768&nologo=true&seed=${seed}`;
+
+        await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = imgUrl;
+        });
+
+        cleanupTimers();
+        aiTurn.innerHTML = `
+          <div class="final-modes">
+            <span class="mode-chip">🖼️ Изображение готово</span>
+            <span class="mode-chip">DanyaM AI</span>
+          </div>
+          <div class="answer-card">
+            <div class="answer-content"><p>Готово! Вот изображение по запросу <strong>«${cleanDesc}»</strong>:</p></div>
+            <div class="ai-media-wrap">
+              <img src="${imgUrl}" class="ai-gen-img" alt="${cleanDesc}" />
+              <div class="media-actions">
+                <span>DanyaM AI Image</span>
+                <a class="download-btn" href="${imgUrl}" target="_blank" download="danyam-ai.jpg">Открыть / Скачать ↗</a>
+              </div>
+            </div>
+          </div>
+        `;
+        chatArea.scrollTop = chatArea.scrollHeight;
+        return;
+      }
+
+      const nowStr = new Date().toLocaleString('ru-RU', { dateStyle: 'full', timeStyle: 'short' });
+      const dynamicSystem = systemPrompt + ' Текущая дата и время пользователя: ' + nowStr + '.';
+      chatHistory[0] = { role: 'system', content: dynamicSystem };
+
+      chatHistory.push({ role: 'user', content: rawQuery });
+      if (chatHistory.length > 13) {
+        chatHistory = [chatHistory[0], ...chatHistory.slice(-12)];
+      }
+
+      let aiReply = '';
+      let attempt = 0;
+
+      while (!aiReply || aiReply.trim().length === 0) {
+        if (!document.body.contains(aiTurn)) {
+          cleanupTimers();
+          return;
+        }
+
+        attempt++;
         try {
           if (attempt % 2 === 1) {
             const response = await fetch(baseHost, {
@@ -666,27 +852,21 @@
                 seed: Math.floor(Math.random() * 100000)
               })
             });
-            if (!response.ok) throw new Error('Busy');
+            if (!response.ok) throw new Error('Retry');
             aiReply = await response.text();
           } else {
             const shortPrompt = rawQuery.slice(0, 600);
             const url = baseHost + encodeURIComponent(shortPrompt) + '?system=' + encodeURIComponent(dynamicSystem) + '&seed=' + Math.floor(Math.random() * 100000);
             const fallbackRes = await fetch(url);
-            if (!fallbackRes.ok) throw new Error('Busy');
+            if (!fallbackRes.ok) throw new Error('Retry');
             aiReply = await fallbackRes.text();
           }
-
-          if (aiReply && aiReply.trim().length > 0) {
-            break;
-          }
-        } catch (e) {
-          if (attempt === maxAttempts) {
-            throw new Error('Failed');
-          }
-          await new Promise(r => setTimeout(r, 1800));
+        } catch (err) {
+          await new Promise(r => setTimeout(r, 3500));
         }
       }
 
+      cleanupTimers();
       chatHistory.push({ role: 'assistant', content: aiReply });
 
       aiTurn.innerHTML = `
@@ -701,7 +881,8 @@
       chatArea.scrollTop = chatArea.scrollHeight;
 
     } catch (error) {
-      chatHistory.pop();
+      cleanupTimers();
+      if (!isImageReq && !isVideoReq) chatHistory.pop();
       aiTurn.innerHTML = `
         <div class="final-modes">
           <span class="mode-chip">Не удалось отправить запрос. Проверьте интернет-соединение или текст в чате.</span>
@@ -709,6 +890,7 @@
       `;
       chatArea.scrollTop = chatArea.scrollHeight;
     } finally {
+      cleanupTimers();
       sendBtn.disabled = false;
     }
   }
