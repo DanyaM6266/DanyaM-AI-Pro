@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>DanyaM AI Pro</title>
+  <title>DanyaM AI</title>
   <style>
     :root {
       --bg-main: #0b0c10;
@@ -415,9 +415,8 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">D</div>
+      <div class="brand-icon">✨</div>
       <span class="brand-name">DanyaM AI</span>
-      <span class="pro-badge">Pro</span>
     </div>
     <div class="top-actions">
       <button class="top-btn" onclick="newChat()">+ Чат</button>
@@ -550,7 +549,7 @@
   const chatArea = document.getElementById('chatArea');
   const chatInner = document.getElementById('chatInner');
 
-  const systemPrompt = 'Ты — умный ИИ-ассистент DanyaM AI Pro. Отвечай на русском языке чётко и понятно. Если просят написать код, оформляй его в тройные обратные кавычки с указанием языка.';
+  const systemPrompt = 'Ты — умный ИИ-ассистент DanyaM AI. Отвечай на русском языке чётко и понятно. Если просят написать код, оформляй его в тройные обратные кавычки с указанием языка.';
   let chatHistory = [{ role: 'system', content: systemPrompt }];
 
   queryInput.addEventListener('keypress', (e) => {
@@ -562,7 +561,7 @@
     chatInner.innerHTML = `
       <section class="hero" id="heroBlock">
         <h1>Чем помочь сегодня?</h1>
-        <p>ИИ-чат DanyaM AI Pro • Нажми 🎙️ для голоса</p>
+        <p>ИИ-чат DanyaM AI • Нажми 🎙️ для голоса</p>
       </section>
     `;
   }
@@ -576,7 +575,7 @@
 
   function formatResponse(text) {
     const codeBlocks = [];
-    let processed = text.replace(/```(\w*)\n?([\s\(\S\)]*?)```/g, (_, lang, code) => {
+        let processed = text.replace(/```([a-zA-Z0-9_-]*)\s*([^]*?)```/g, (_, lang, code) => {
       const safeCode = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       const label = lang || 'code';
       const blockHtml = `
@@ -671,7 +670,6 @@
       aiTurn.innerHTML = `
         <div class="final-modes">
           <span class="mode-chip">✓ Ответ готов</span>
-          <span class="mode-chip">DanyaM AI Pro</span>
         </div>
         <div class="answer-card">
           <div class="answer-content">${formatResponse(aiReply)}</div>
