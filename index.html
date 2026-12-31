@@ -78,6 +78,40 @@
       --watermark-color: rgba(250, 204, 21, 0.13);
     }
 
+    body.lemon-tea-mode {
+      --bg-main: #451a03 !important;
+      --bg-image: radial-gradient(circle at 50% 25%, #f59e0b 0%, #b45309 48%, #451a03 100%) !important;
+      --bg-card: rgba(69, 26, 3, 0.82) !important;
+      --bg-topbar: rgba(69, 26, 3, 0.88) !important;
+      --border-subtle: rgba(254, 240, 138, 0.32) !important;
+      --text-main: #fefce8 !important;
+      --text-muted: #fde047 !important;
+      --user-bubble: #d97706 !important;
+      --user-text: #ffffff !important;
+      --btn-bg: #fef08a !important;
+      --btn-text: #451a03 !important;
+    }
+
+    .tea-layer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    body.lemon-tea-mode .tea-layer { display: block; }
+    .tea-item {
+      position: absolute;
+      font-size: 36px;
+      opacity: 0.26;
+      animation: teaFloat 7s ease-in-out infinite alternate;
+    }
+    @keyframes teaFloat {
+      from { transform: translateY(-10px) rotate(-10deg); }
+      to { transform: translateY(18px) rotate(12deg); }
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
@@ -181,7 +215,7 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
       padding: 6px;
-      width: 215px;
+      width: 225px;
       box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
       z-index: 35;
     }
@@ -215,19 +249,22 @@
     }
     .api-modal {
       width: 100%;
-      max-width: 480px;
+      max-width: 440px;
       background: #151821;
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 22px;
       padding: 22px;
       color: #f3f4f6;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      position: relative;
+      max-height: 86dvh;
+      overflow-y: auto;
     }
     .api-modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .api-modal-head h3 { font-size: 18px; font-weight: 700; }
     .close-modal-btn {
@@ -240,12 +277,96 @@
       cursor: pointer;
       font-size: 15px;
     }
-    .api-desc {
-      font-size: 13px;
-      color: #9ca3af;
-      line-height: 1.5;
-      margin-bottom: 14px;
+
+    .setting-row { position: relative; margin-bottom: 10px; }
+    .setting-trigger {
+      width: 100%;
+      background: #1f2330;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #f3f4f6;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
+    .setting-trigger:hover { background: #262b3b; }
+    .setting-val { font-size: 12.5px; color: #9ca3af; font-weight: 500; }
+    .setting-popup {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      background: #222634;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: 6px;
+      min-width: 210px;
+      max-width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      z-index: 60;
+    }
+    .popup-choice {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #f3f4f6;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .popup-choice:hover { background: rgba(255, 255, 255, 0.12); }
+
+    .archive-list {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .archive-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1a1e29;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 11px;
+      padding: 9px 12px;
+      gap: 8px;
+    }
+    .archive-title {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #f3f4f6;
+      text-align: left;
+      font-size: 13.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .archive-del {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .api-desc { font-size: 13px; color: #9ca3af; line-height: 1.5; margin-bottom: 14px; }
     .api-key-box {
       background: #0b0c10;
       border: 1px solid rgba(255, 255, 255, 0.15);
@@ -257,12 +378,7 @@
       word-break: break-all;
       margin-bottom: 12px;
     }
-    .api-btn-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
+    .api-btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .api-action-btn {
       flex: 1;
       min-width: 130px;
@@ -280,12 +396,7 @@
       color: #ffffff;
       border: 1px solid rgba(255,255,255,0.12);
     }
-    .api-snippet-label {
-      font-size: 12px;
-      color: #9ca3af;
-      margin-bottom: 6px;
-      display: block;
-    }
+    .api-snippet-label { font-size: 12px; color: #9ca3af; margin-bottom: 6px; display: block; }
     .api-snippet {
       background: #0b0c10;
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -294,7 +405,7 @@
       font-family: monospace;
       font-size: 11.5px;
       color: #d1d5db;
-      max-height: 120px;
+      max-height: 115px;
       overflow: auto;
       white-space: pre-wrap;
       margin-bottom: 10px;
@@ -403,7 +514,6 @@
       100% { background-position: -200% center; }
     }
 
-    .final-modes { display: flex; gap: 8px; flex-wrap: wrap; }
     .mode-chip {
       font-size: 12px;
       font-weight: 600;
@@ -501,9 +611,22 @@
       width: 100%;
       padding: 10px 16px 18px;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
       flex-shrink: 0;
       z-index: 5;
+    }
+    .img-preview-bar {
+      display: none;
+      width: 100%;
+      max-width: 720px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 8px 12px;
+      align-items: center;
+      justify-content: space-between;
     }
     .search-wrapper {
       width: 100%;
@@ -511,7 +634,7 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       border-radius: 24px;
-      padding: 7px 8px 7px 16px;
+      padding: 7px 8px 7px 12px;
       box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
       display: flex;
       align-items: center;
@@ -574,6 +697,7 @@
 
   <div class="bg-2027" id="bgWatermark">2027</div>
   <div class="snow-layer" id="snowLayer"></div>
+  <div class="tea-layer" id="teaLayer"></div>
 
   <header class="topbar">
     <div class="left-group">
@@ -585,13 +709,14 @@
     </div>
 
     <div class="side-drawer" id="sideDrawer">
-      <button class="drawer-item" onclick="closeSideDrawer()">💬 Чат</button>
-      <button class="drawer-item" onclick="openApiModal()">🛅 API-ключ</button>
+      <button class="drawer-item" onclick="closeSideDrawer()" id="drawerChatLabel">💬 Чат</button>
+      <button class="drawer-item" onclick="openApiModal()" id="drawerApiLabel">🛅 API-ключ</button>
+      <button class="drawer-item" onclick="openSettingsModal()" id="drawerSettingsLabel">Настройки ✨ ⚙️</button>
     </div>
 
     <div class="top-actions">
-      <button class="top-btn" onclick="newChat()">+ Чат</button>
-      <button class="top-btn" onclick="toggleThemeMenu()">🎨 Тема</button>
+      <button class="top-btn" onclick="newChat()" id="newChatBtn">+ Чат</button>
+      <button class="top-btn" onclick="toggleThemeMenu()" id="themeBtnLabel">🎨 Тема</button>
     </div>
 
     <div class="theme-menu" id="themeMenu">
@@ -602,6 +727,78 @@
       <button class="theme-option" onclick="setTheme('newyear2027')">🎄 Новогодняя 2027</button>
     </div>
   </header>
+
+  <div class="api-modal-backdrop" id="settingsModalBackdrop" onclick="if(event.target===this) closeSettingsModal()">
+    <div class="api-modal">
+      <div class="api-modal-head">
+        <h3>Настройки ✨ ⚙️</h3>
+        <button class="close-modal-btn" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <div class="setting-row">
+        <button class="setting-trigger" onclick="toggleSettingPopup('langPopup', event)">
+          <span id="setLangTitle">Язык сайта</span>
+          <span class="setting-val" id="currentLangVal">Русский ▾</span>
+        </button>
+        <div class="setting-popup" id="langPopup">
+          <button class="popup-choice" onclick="setSiteLang('ru')">Русский</button>
+          <button class="popup-choice" onclick="setSiteLang('en')">English</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <button class="setting-trigger" onclick="toggleSettingPopup('modePopup', event)">
+          <span id="setModeTitle">Режим DanyaM AI</span>
+          <span class="setting-val" id="currentModeVal">Интеллект ✅ ▾</span>
+        </button>
+        <div class="setting-popup" id="modePopup">
+          <button class="popup-choice" onclick="setAiMode('Обычный')">Обычный</button>
+          <button class="popup-choice" onclick="setAiMode('Умный')">Умный</button>
+          <button class="popup-choice" onclick="setAiMode('Интеллект ✅')">Интеллект ✅</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <button class="setting-trigger" onclick="toggleSettingPopup('teaPopup', event)">
+          <span id="setTeaTitle">Чай с лимоном</span>
+          <span class="setting-val" id="currentTeaVal">Выкл ▾</span>
+        </button>
+        <div class="setting-popup" id="teaPopup">
+          <button class="popup-choice" onclick="setLemonTea(true)">Включить фон</button>
+          <button class="popup-choice" onclick="setLemonTea(false)">Выключить</button>
+        </div>
+      </div>
+
+      <div class="setting-row">
+        <button class="setting-trigger" onclick="toggleSettingPopup('savePrefsPopup', event)">
+          <span id="setSaveTitle">Сохранять при входе</span>
+          <span class="setting-val" id="currentSaveVal">Настроить ▾</span>
+        </button>
+        <div class="setting-popup" id="savePrefsPopup">
+          <button class="popup-choice" onclick="toggleRememberPref('theme', event)">
+            <span id="prefThemeLabel">Тема оформления</span>
+            <span id="prefThemeState">Выкл</span>
+          </button>
+          <button class="popup-choice" onclick="toggleRememberPref('tea', event)">
+            <span id="prefTeaLabel">Чай с лимоном</span>
+            <span id="prefTeaState">Выкл</span>
+          </button>
+          <button class="popup-choice" onclick="toggleRememberPref('mic', event)">
+            <span id="prefMicLabel">Доступ к микрофону</span>
+            <span id="prefMicState">Выкл</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="setting-row" style="margin-bottom:0;">
+        <button class="setting-trigger" onclick="toggleArchiveSection()">
+          <span id="setArchiveTitle">Архив чатов 🗄️💬</span>
+          <span class="setting-val" id="archiveCountVal">0 ▾</span>
+        </button>
+        <div class="archive-list" id="archiveListBox" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="api-modal-backdrop" id="apiModalBackdrop" onclick="if(event.target===this) closeApiModal()">
     <div class="api-modal">
@@ -625,25 +822,164 @@
 
   <main class="chat-area" id="chatArea">
     <div class="chat-inner" id="chatInner">
-      <section class="hero" id="heroBlock">
-        <h1>Чем помочь сегодня?</h1>
-        <p>ИИ-чат DanyaM AI • Текст, код, HD-арт, пиксель-арт и видео</p>
-      </section>
+      <div class="hero" id="heroBlock">
+        <h1 id="heroTitle">Чем помочь сегодня?</h1>
+        <p id="heroSub">ИИ-чат DanyaM AI • Текст, фото, код, HD-арт и видео</p>
+      </div>
     </div>
   </main>
 
   <div class="bottom-dock">
+    <div id="imgPreviewBar" class="img-preview-bar">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <img id="imgPreviewThumb" src="" style="width:44px; height:44px; border-radius:8px; object-fit:cover;" />
+        <span id="imgAttachedLabel" style="font-size:13px; color:var(--text-muted);">Изображение прикреплено</span>
+      </div>
+      <button onclick="clearAttachedImg()" style="background:rgba(255,255,255,0.12); border:none; color:var(--text-main); width:26px; height:26px; border-radius:50%; cursor:pointer;">✕</button>
+    </div>
+
     <div class="search-wrapper">
+      <input type="file" id="imgFileInput" accept="image/*" style="display:none;" onchange="handleImgSelect(event)" />
+      <button class="mic-btn" onclick="document.getElementById('imgFileInput').click()" title="Прикрепить фото">📎</button>
       <input type="text" id="queryInput" class="search-input" placeholder="Напишите или скажите..." autocomplete="off" />
       <button id="micBtn" class="mic-btn" onclick="toggleMic()" title="Голосовой ввод">🎙️</button>
       <button id="sendBtn" class="send-btn" onclick="askAI()">↑</button>
     </div>
   </div>
 <script>
+  sessionStorage.clear();
+
+  let rememberTheme = localStorage.getItem('danyam_save_theme') === '1';
+  let rememberTea = localStorage.getItem('danyam_save_tea') === '1';
+  let rememberMic = localStorage.getItem('danyam_save_mic') === '1';
+
+  if (!rememberTheme) localStorage.removeItem('danyam_theme');
+  if (!rememberTea) localStorage.removeItem('danyam_tea');
+  if (!rememberMic) localStorage.removeItem('danyam_mic_saved');
+
   const sideDrawer = document.getElementById('sideDrawer');
+  const settingsModalBackdrop = document.getElementById('settingsModalBackdrop');
   const apiModalBackdrop = document.getElementById('apiModalBackdrop');
   const apiKeyDisplay = document.getElementById('apiKeyDisplay');
   const apiSnippetBox = document.getElementById('apiSnippetBox');
+  const teaLayer = document.getElementById('teaLayer');
+
+  const teaIcons = ['☕', '🍋', '🫖', '🍋', '☕'];
+  for (let i = 0; i < 16; i++) {
+    const el = document.createElement('div');
+    el.className = 'tea-item';
+    el.textContent = teaIcons[i % teaIcons.length];
+    el.style.left = (5 + Math.random() * 88) + 'vw';
+    el.style.top = (8 + Math.random() * 82) + 'vh';
+    el.style.animationDelay = (Math.random() * 4) + 's';
+    teaLayer.appendChild(el);
+  }
+
+  let siteLang = localStorage.getItem('danyam_lang') || 'ru';
+  let aiMode = localStorage.getItem('danyam_mode') || 'Интеллект ✅';
+  let lemonTeaOn = rememberTea && localStorage.getItem('danyam_tea') === '1';
+
+  function closeAllSettingPopups() {
+    document.querySelectorAll('.setting-popup').forEach(p => p.style.display = 'none');
+  }
+
+  function toggleSettingPopup(id, e) {
+    e.stopPropagation();
+    const target = document.getElementById(id);
+    const isOpen = target.style.display === 'block';
+    closeAllSettingPopups();
+    target.style.display = isOpen ? 'none' : 'block';
+  }
+
+  function toggleRememberPref(type, e) {
+    e.stopPropagation();
+    if (type === 'theme') {
+      rememberTheme = !rememberTheme;
+      localStorage.setItem('danyam_save_theme', rememberTheme ? '1' : '0');
+      if (rememberTheme) localStorage.setItem('danyam_theme', document.body.getAttribute('data-theme') || 'black');
+      else localStorage.removeItem('danyam_theme');
+    } else if (type === 'tea') {
+      rememberTea = !rememberTea;
+      localStorage.setItem('danyam_save_tea', rememberTea ? '1' : '0');
+      if (rememberTea) localStorage.setItem('danyam_tea', lemonTeaOn ? '1' : '0');
+      else localStorage.removeItem('danyam_tea');
+    } else if (type === 'mic') {
+      rememberMic = !rememberMic;
+      localStorage.setItem('danyam_save_mic', rememberMic ? '1' : '0');
+      if (!rememberMic) localStorage.removeItem('danyam_mic_saved');
+    }
+    applySettingsUI();
+  }
+
+  function applySettingsUI() {
+    const isEn = siteLang === 'en';
+    const onT = isEn ? 'On' : 'Вкл';
+    const offT = isEn ? 'Off' : 'Выкл';
+
+    document.getElementById('currentLangVal').textContent = (isEn ? 'English' : 'Русский') + ' ▾';
+    document.getElementById('currentModeVal').textContent = aiMode + ' ▾';
+    document.getElementById('currentTeaVal').textContent = (lemonTeaOn ? onT : offT) + ' ▾';
+    document.getElementById('prefThemeState').textContent = rememberTheme ? onT : offT;
+    document.getElementById('prefTeaState').textContent = rememberTea ? onT : offT;
+    document.getElementById('prefMicState').textContent = rememberMic ? onT : offT;
+
+    document.getElementById('drawerChatLabel').textContent = isEn ? '💬 Chat' : '💬 Чат';
+    document.getElementById('drawerApiLabel').textContent = isEn ? '🛅 API Key' : '🛅 API-ключ';
+    document.getElementById('drawerSettingsLabel').textContent = isEn ? 'Settings ✨ ⚙️' : 'Настройки ✨ ⚙️';
+    document.getElementById('newChatBtn').textContent = isEn ? '+ Chat' : '+ Чат';
+    document.getElementById('themeBtnLabel').textContent = isEn ? '🎨 Theme' : '🎨 Тема';
+
+    document.getElementById('setLangTitle').textContent = isEn ? 'Site Language' : 'Язык сайта';
+    document.getElementById('setModeTitle').textContent = isEn ? 'DanyaM AI Mode' : 'Режим DanyaM AI';
+    document.getElementById('setTeaTitle').textContent = isEn ? 'Tea with Lemon' : 'Чай с лимоном';
+    document.getElementById('setSaveTitle').textContent = isEn ? 'Save on Visit' : 'Сохранять при входе';
+    document.getElementById('prefThemeLabel').textContent = isEn ? 'Theme' : 'Тема оформления';
+    document.getElementById('prefTeaLabel').textContent = isEn ? 'Tea with Lemon' : 'Чай с лимоном';
+    document.getElementById('prefMicLabel').textContent = isEn ? 'Microphone Access' : 'Доступ к микрофону';
+    document.getElementById('setArchiveTitle').textContent = isEn ? 'Chat Archive 🗄️💬' : 'Архив чатов 🗄️💬';
+    document.getElementById('imgAttachedLabel').textContent = isEn ? 'Image attached' : 'Изображение прикреплено';
+
+    const heroTitle = document.getElementById('heroTitle');
+    const heroSub = document.getElementById('heroSub');
+    if (heroTitle) heroTitle.textContent = isEn ? 'How can I help today?' : 'Чем помочь сегодня?';
+    if (heroSub) heroSub.textContent = isEn ? 'DanyaM AI Chat • Text, photos, code, HD art & video' : 'ИИ-чат DanyaM AI • Текст, фото, код, HD-арт и видео';
+
+    document.getElementById('queryInput').placeholder = isEn ? 'Type or speak...' : 'Напишите или скажите...';
+    document.body.classList.toggle('lemon-tea-mode', lemonTeaOn);
+    if (typeof updateArchiveCount === 'function') updateArchiveCount();
+  }
+
+  function setSiteLang(lang) {
+    siteLang = lang;
+    localStorage.setItem('danyam_lang', lang);
+    closeAllSettingPopups();
+    applySettingsUI();
+  }
+
+  function setAiMode(mode) {
+    aiMode = mode;
+    localStorage.setItem('danyam_mode', mode);
+    closeAllSettingPopups();
+    applySettingsUI();
+  }
+
+  function setLemonTea(enabled) {
+    lemonTeaOn = enabled;
+    if (rememberTea) localStorage.setItem('danyam_tea', enabled ? '1' : '0');
+    closeAllSettingPopups();
+    applySettingsUI();
+  }
+
+  function openSettingsModal() {
+    closeSideDrawer();
+    closeAllSettingPopups();
+    if (typeof renderArchiveList === 'function') renderArchiveList();
+    settingsModalBackdrop.style.display = 'flex';
+  }
+  function closeSettingsModal() {
+    closeAllSettingPopups();
+    settingsModalBackdrop.style.display = 'none';
+  }
 
   function toggleSideDrawer() {
     sideDrawer.style.display = sideDrawer.style.display === 'block' ? 'none' : 'block';
@@ -655,28 +991,21 @@
   function makeRandomKey() {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let rand = '';
-    for (let i = 0; i < 32; i++) {
-      rand += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
+    for (let i = 0; i < 32; i++) rand += chars.charAt(Math.floor(Math.random() * chars.length));
     return 'danyamai_' + rand;
   }
 
   function updateSnippet(key) {
-    const snippet = `const DANYAM_API_KEY = "${key}";
+    apiSnippetBox.textContent = `const DANYAM_API_KEY = "${key}";
 
 async function askDanyaMAI(promptText) {
-  if (!DANYAM_API_KEY.startsWith("danyamai_")) {
-    throw new Error("Неверный API-ключ DanyaM AI");
-  }
+  if (!DANYAM_API_KEY.startsWith("danyamai_")) throw new Error("Неверный API-ключ");
   const res = await fetch("https://text." + "pollinations.ai/", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-DanyaM-Key": DANYAM_API_KEY
-    },
+    headers: { "Content-Type": "application/json", "X-DanyaM-Key": DANYAM_API_KEY },
     body: JSON.stringify({
       messages: [
-        { role: "system", content: "Ты — умный ИИ-ассистент DanyaM AI. Отвечай на русском языке." },
+        { role: "system", content: "Ты — ИИ-ассистент DanyaM AI." },
         { role: "user", content: promptText }
       ],
       model: "openai"
@@ -684,7 +1013,6 @@ async function askDanyaMAI(promptText) {
   });
   return await res.text();
 }`;
-    apiSnippetBox.textContent = snippet;
   }
 
   function generateNewApiKey() {
@@ -723,7 +1051,6 @@ async function askDanyaMAI(promptText) {
     btn.textContent = '✓ Код скопирован!';
     setTimeout(() => { btn.textContent = 'Скопировать код для сайта'; }, 1800);
   }
-
   const themeMenu = document.getElementById('themeMenu');
   const bgWatermark = document.getElementById('bgWatermark');
   const snowLayer = document.getElementById('snowLayer');
@@ -745,75 +1072,93 @@ async function askDanyaMAI(promptText) {
 
   function setTheme(themeName) {
     document.body.setAttribute('data-theme', themeName);
-    localStorage.setItem('danyam_theme', themeName);
+    if (rememberTheme) localStorage.setItem('danyam_theme', themeName);
     bgWatermark.textContent = themeName === 'newyear2027' ? '2027 🎄' : '2027';
     themeMenu.style.display = 'none';
   }
 
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.top-btn') && !e.target.closest('.theme-menu')) {
-      themeMenu.style.display = 'none';
-    }
-    if (!e.target.closest('.menu-toggle-btn') && !e.target.closest('.side-drawer')) {
-      sideDrawer.style.display = 'none';
-    }
+    if (!e.target.closest('.top-btn') && !e.target.closest('.theme-menu')) themeMenu.style.display = 'none';
+    if (!e.target.closest('.menu-toggle-btn') && !e.target.closest('.side-drawer')) sideDrawer.style.display = 'none';
+    if (!e.target.closest('.setting-row')) closeAllSettingPopups();
   });
 
-  setTheme(localStorage.getItem('danyam_theme') || 'black');
+  setTheme(rememberTheme ? (localStorage.getItem('danyam_theme') || 'black') : 'black');
 
   const micBtn = document.getElementById('micBtn');
   const queryInput = document.getElementById('queryInput');
   let recognition = null;
   let isRecording = false;
+  let micRequestedThisVisit = rememberMic && localStorage.getItem('danyam_mic_saved') === '1';
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  function resetMicState() {
+    if (recognition) {
+      try { recognition.abort(); } catch (e) {}
+      recognition = null;
+    }
+    isRecording = false;
+    if (!rememberMic) micRequestedThisVisit = false;
+    micBtn.classList.remove('recording');
+    queryInput.placeholder = siteLang === 'en' ? 'Type or speak...' : 'Напишите или скажите...';
+  }
+
+  window.addEventListener('pagehide', resetMicState);
+  window.addEventListener('beforeunload', resetMicState);
 
   function initRecognition() {
     if (!SpeechRecognition) return null;
     const rec = new SpeechRecognition();
-    rec.lang = 'ru-RU';
+    rec.lang = siteLang === 'en' ? 'en-US' : 'ru-RU';
     rec.interimResults = true;
     rec.continuous = false;
 
     rec.onstart = () => {
       isRecording = true;
       micBtn.classList.add('recording');
-      queryInput.placeholder = 'Говорите...';
+      queryInput.placeholder = siteLang === 'en' ? 'Speak...' : 'Говорите...';
     };
 
     rec.onresult = (event) => {
       let transcript = '';
-      for (let i = 0; i < event.results.length; i++) {
-        transcript += event.results[i][0].transcript;
-      }
+      for (let i = 0; i < event.results.length; i++) transcript += event.results[i][0].transcript;
       queryInput.value = transcript;
     };
 
     rec.onend = () => {
       isRecording = false;
       micBtn.classList.remove('recording');
-      queryInput.placeholder = 'Напишите или скажите...';
+      queryInput.placeholder = siteLang === 'en' ? 'Type or speak...' : 'Напишите или скажите...';
     };
 
     rec.onerror = () => {
       isRecording = false;
       micBtn.classList.remove('recording');
-      queryInput.placeholder = 'Напишите или скажите...';
+      queryInput.placeholder = siteLang === 'en' ? 'Type or speak...' : 'Напишите или скажите...';
     };
 
     return rec;
   }
 
-  function toggleMic() {
+  async function toggleMic() {
     if (!SpeechRecognition) return;
     if (isRecording && recognition) {
       recognition.stop();
       return;
     }
+
+    if (!micRequestedThisVisit && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      micRequestedThisVisit = true;
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach(t => t.stop());
+        if (rememberMic) localStorage.setItem('danyam_mic_saved', '1');
+      } catch (e) {}
+    }
+
     recognition = initRecognition();
-    try {
-      recognition.start();
-    } catch (e) {}
+    try { recognition.start(); } catch (e) {}
   }
   const PIXEL_PALETTE = {
     '.': null, '_': null, ' ': null,
@@ -822,6 +1167,16 @@ async function askDanyaMAI(promptText) {
     'G': '#22c55e', 'C': '#06b6d4', 'B': '#3b82f6',
     'P': '#a855f7', 'M': '#ec4899', 'N': '#78350f'
   };
+
+  function cleanJsCanvasCode(rawCode) {
+    let code = rawCode.replace(/^[a-zA-Z0-9_-]+\s*\n/, '').trim();
+    const openBrace = code.indexOf('{');
+    const closeBrace = code.lastIndexOf('}');
+    if (/^(function|const|let|var|\()/.test(code) && openBrace !== -1 && closeBrace > openBrace) {
+      code = code.slice(openBrace + 1, closeBrace);
+    }
+    return code;
+  }
 
   function renderPixelGrid(gridLines, containerEl) {
     const cleanRows = gridLines
@@ -856,7 +1211,7 @@ async function askDanyaMAI(promptText) {
 
     const saveBtn = document.createElement('button');
     saveBtn.className = 'pixel-save-btn';
-    saveBtn.textContent = '⬇ Скачать пиксель-арт (PNG)';
+    saveBtn.textContent = '⬇ PNG';
     saveBtn.onclick = () => {
       const link = document.createElement('a');
       link.download = 'danyam-pixel-art.png';
@@ -937,14 +1292,14 @@ async function askDanyaMAI(promptText) {
 
     const recBtn = document.createElement('button');
     recBtn.className = 'pixel-save-btn';
-    recBtn.textContent = '🎥 Скачать видео (.webm)';
+    recBtn.textContent = '🎥 WebM';
     recBtn.onclick = () => {
       if (!canvas.captureStream) return;
-      recBtn.textContent = '⏺ Запись 4 сек...';
+      recBtn.textContent = '⏺ 4s...';
       recBtn.disabled = true;
       const stream = canvas.captureStream(30);
       const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-      const chunks = new Array();
+      const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
         const blob = new Blob(chunks, { type: 'video/webm' });
@@ -952,7 +1307,7 @@ async function askDanyaMAI(promptText) {
         link.href = URL.createObjectURL(blob);
         link.download = 'danyam-ai-video.webm';
         link.click();
-        recBtn.textContent = '🎥 Скачать видео (.webm)';
+        recBtn.textContent = '🎥 WebM';
         recBtn.disabled = false;
       };
       recorder.start();
@@ -983,7 +1338,8 @@ async function askDanyaMAI(promptText) {
     ctx.fillRect(0, 0, 512, 512);
 
     try {
-      const drawFn = new Function('ctx', 'w', 'h', jsDrawCode);
+      const cleaned = cleanJsCanvasCode(jsDrawCode);
+      const drawFn = new Function('ctx', 'w', 'h', cleaned);
       drawFn(ctx, 512, 512);
     } catch (e) {
       return false;
@@ -991,7 +1347,7 @@ async function askDanyaMAI(promptText) {
 
     const saveBtn = document.createElement('button');
     saveBtn.className = 'pixel-save-btn';
-    saveBtn.textContent = '⬇ Скачать картинку (PNG)';
+    saveBtn.textContent = '⬇ PNG';
     saveBtn.onclick = () => {
       const link = document.createElement('a');
       link.download = 'danyam-hd-art.png';
@@ -1021,7 +1377,8 @@ async function askDanyaMAI(promptText) {
     const ctx = canvas.getContext('2d');
     let frameFn;
     try {
-      frameFn = new Function('ctx', 'w', 'h', 't', jsAnimCode);
+      const cleaned = cleanJsCanvasCode(jsAnimCode);
+      frameFn = new Function('ctx', 'w', 'h', 't', cleaned);
       frameFn(ctx, 512, 512, 0);
     } catch (e) {
       return false;
@@ -1049,14 +1406,14 @@ async function askDanyaMAI(promptText) {
 
     const recBtn = document.createElement('button');
     recBtn.className = 'pixel-save-btn';
-    recBtn.textContent = '🎥 Скачать HD-видео (.webm)';
+    recBtn.textContent = '🎥 WebM';
     recBtn.onclick = () => {
       if (!canvas.captureStream) return;
-      recBtn.textContent = '⏺ Запись 6 сек...';
+      recBtn.textContent = '⏺ 6s...';
       recBtn.disabled = true;
       const stream = canvas.captureStream(30);
       const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
-      const chunks = new Array();
+      const chunks = [];
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = () => {
         const blob = new Blob(chunks, { type: 'video/webm' });
@@ -1064,7 +1421,7 @@ async function askDanyaMAI(promptText) {
         link.href = URL.createObjectURL(blob);
         link.download = 'danyam-hd-video.webm';
         link.click();
-        recBtn.textContent = '🎥 Скачать HD-видео (.webm)';
+        recBtn.textContent = '🎥 WebM';
         recBtn.disabled = false;
       };
       recorder.start();
@@ -1076,74 +1433,221 @@ async function askDanyaMAI(promptText) {
     containerEl.appendChild(box);
     return true;
   }
+  const BT = '\x60\x60\x60';
   const sendBtn = document.getElementById('sendBtn');
   const chatArea = document.getElementById('chatArea');
   const chatInner = document.getElementById('chatInner');
 
-  const systemPrompt = 'Ты — умный ИИ-ассистент DanyaM AI. Отвечай на русском языке чётко и понятно. Если просят написать код, оформляй его в тройные обратные кавычки с указанием языка.';
-  let chatHistory = [{ role: 'system', content: systemPrompt }];
+  let currentChatId = 'chat_' + Date.now();
+  let chatHistory = [{ role: 'system', content: '' }];
+  let savedTurns = [];
+  let attachedImageBase64 = null;
 
   queryInput.addEventListener('keypress', (e) => {
     if (e.key === 'Enter') askAI();
   });
 
+  function getArchive() {
+    try { return JSON.parse(localStorage.getItem('danyam_archive') || '[]'); }
+    catch (e) { return []; }
+  }
+
+  function saveCurrentChatToArchive() {
+    if (savedTurns.length === 0) return;
+    const archive = getArchive();
+    const title = (savedTurns[0].user || 'Новый чат').slice(0, 48);
+    const idx = archive.findIndex(c => c.id === currentChatId);
+    const entry = { id: currentChatId, title: title, turns: savedTurns };
+    if (idx !== -1) archive[idx] = entry;
+    else archive.unshift(entry);
+    localStorage.setItem('danyam_archive', JSON.stringify(archive.slice(0, 30)));
+    updateArchiveCount();
+  }
+
+  function updateArchiveCount() {
+    const countEl = document.getElementById('archiveCountVal');
+    if (countEl) countEl.textContent = getArchive().length + ' ▾';
+  }
+
+  function toggleArchiveSection() {
+    const box = document.getElementById('archiveListBox');
+    const isOpen = box.style.display === 'flex';
+    box.style.display = isOpen ? 'none' : 'flex';
+    if (!isOpen) renderArchiveList();
+  }
+
+  function renderArchiveList() {
+    const box = document.getElementById('archiveListBox');
+    const archive = getArchive();
+    updateArchiveCount();
+    if (archive.length === 0) {
+      box.innerHTML = `<div style="font-size:12.5px; color:#9ca3af; padding:8px 10px;">${siteLang === 'en' ? 'Archive is empty' : 'Архив пока пуст'}</div>`;
+      return;
+    }
+    box.innerHTML = '';
+    archive.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'archive-item';
+
+      const btn = document.createElement('button');
+      btn.className = 'archive-title';
+      btn.textContent = item.title;
+      btn.onclick = () => loadArchivedChat(item.id);
+
+      const del = document.createElement('button');
+      del.className = 'archive-del';
+      del.textContent = '✕';
+      del.onclick = (e) => {
+        e.stopPropagation();
+        const filtered = getArchive().filter(c => c.id !== item.id);
+        localStorage.setItem('danyam_archive', JSON.stringify(filtered));
+        renderArchiveList();
+      };
+
+      row.appendChild(btn);
+      row.appendChild(del);
+      box.appendChild(row);
+    });
+  }
+
+  function loadArchivedChat(chatId) {
+    const found = getArchive().find(c => c.id === chatId);
+    if (!found) return;
+    currentChatId = found.id;
+    savedTurns = found.turns || [];
+    chatHistory = [{ role: 'system', content: '' }];
+    chatInner.innerHTML = '';
+
+    savedTurns.forEach(turn => {
+      chatHistory.push({ role: 'user', content: turn.user });
+      chatHistory.push({ role: 'assistant', content: turn.ai });
+
+      const uDiv = document.createElement('div');
+      uDiv.className = 'user-msg';
+      uDiv.textContent = turn.user;
+      chatInner.appendChild(uDiv);
+
+      const aTurn = document.createElement('div');
+      aTurn.className = 'ai-turn';
+      const extracted = extractCodeBlock(turn.ai);
+      const isMedia = turn.mediaType && extracted;
+      aTurn.innerHTML = `<div class="answer-card"><div class="answer-content">${formatResponse(isMedia ? (extracted.caption || 'Готово!') : turn.ai)}</div></div>`;
+      chatInner.appendChild(aTurn);
+
+      if (isMedia) {
+        const cardEl = aTurn.querySelector('.answer-card');
+        if (turn.mediaType === 'hdvideo') renderHdVideo(extracted.code, cardEl);
+        else if (turn.mediaType === 'pixelvideo') {
+          const frames = extracted.code.split(/---+/).map(f => f.trim().split('\n')).filter(f => f.length >= 4);
+          renderPixelVideo(frames, cardEl);
+        } else if (turn.mediaType === 'pixelart') renderPixelGrid(extracted.code.split('\n'), cardEl);
+        else if (turn.mediaType === 'hdart') renderHdArt(extracted.code, cardEl);
+      }
+    });
+
+    closeSettingsModal();
+    chatArea.scrollTop = chatArea.scrollHeight;
+  }
+
+  function handleImgSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        const scale = Math.min(1, 600 / Math.max(img.width, img.height));
+        c.width = img.width * scale;
+        c.height = img.height * scale;
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        attachedImageBase64 = c.toDataURL('image/jpeg', 0.8);
+        document.getElementById('imgPreviewThumb').src = attachedImageBase64;
+        document.getElementById('imgPreviewBar').style.display = 'flex';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function clearAttachedImg() {
+    attachedImageBase64 = null;
+    document.getElementById('imgFileInput').value = '';
+    document.getElementById('imgPreviewBar').style.display = 'none';
+  }
+
   function newChat() {
-    chatHistory = [{ role: 'system', content: systemPrompt }];
-    chatInner.innerHTML = `
-      <section class="hero" id="heroBlock">
-        <h1>Чем помочь сегодня?</h1>
-        <p>ИИ-чат DanyaM AI • Текст, код, HD-арт, пиксель-арт и видео</p>
-      </section>
-    `;
+    saveCurrentChatToArchive();
+    currentChatId = 'chat_' + Date.now();
+    savedTurns = [];
+    chatHistory = [{ role: 'system', content: '' }];
+    clearAttachedImg();
+    const isEn = siteLang === 'en';
+    chatInner.innerHTML = `<section class="hero" id="heroBlock"><h1 id="heroTitle">${isEn ? 'How can I help today?' : 'Чем помочь сегодня?'}</h1><p id="heroSub">${isEn ? 'DanyaM AI Chat • Text, photos, code, HD art & video' : 'ИИ-чат DanyaM AI • Текст, фото, код, HD-арт и видео'}</p></section>`;
     sendBtn.disabled = false;
   }
 
   function copyCodeBlock(btn) {
     const codeText = btn.closest('.code-box').querySelector('code').innerText;
     navigator.clipboard.writeText(codeText);
-    btn.textContent = '✓ Скопировано';
+    btn.textContent = '✓';
     setTimeout(() => { btn.textContent = 'Копировать'; }, 1800);
   }
 
+  function extractCodeBlock(text) {
+    const start = text.indexOf(BT);
+    if (start === -1) return null;
+    const end = text.indexOf(BT, start + 3);
+    if (end === -1) return null;
+    const inside = text.slice(start + 3, end);
+    const caption = (text.slice(0, start) + '\n' + text.slice(end + 3)).trim();
+    return { code: inside, caption };
+  }
+
   function formatResponse(text) {
-    const codeBlocks = new Array();
-    let processed = text.replace(/```([a-zA-Z0-9_-]*)\s*([^]*?)```/g, (_, lang, code) => {
-      const safeCode = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-      const label = lang || 'code';
-      const blockHtml = `
-        <div class="code-box">
-          <div class="code-head">
-            <span>${label}</span>
-            <button class="copy-code-btn" onclick="copyCodeBlock(this)">Копировать</button>
-          </div>
-          <pre><code>${safeCode}</code></pre>
-        </div>
-      `;
-      codeBlocks.push(blockHtml);
-      return `@@CODEBLOCK_${codeBlocks.length - 1}@@`;
-    });
+    const codeBlocks = [];
+    let processed = text;
+    while (processed.indexOf(BT) !== -1) {
+      const s = processed.indexOf(BT);
+      const e = processed.indexOf(BT, s + 3);
+      if (e === -1) break;
+      const rawInside = processed.slice(s + 3, e);
+      const firstLineEnd = rawInside.indexOf('\n');
+      const label = firstLineEnd !== -1 ? (rawInside.slice(0, firstLineEnd).trim() || 'code') : 'code';
+      const codeBody = firstLineEnd !== -1 ? rawInside.slice(firstLineEnd + 1) : rawInside;
+      const safeCode = codeBody.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      codeBlocks.push(`<div class="code-box"><div class="code-head"><span>${label}</span><button class="copy-code-btn" onclick="copyCodeBlock(this)">Копировать</button></div><pre><code>${safeCode}</code></pre></div>`);
+      processed = processed.slice(0, s) + `@@CODEBLOCK_${codeBlocks.length - 1}@@` + processed.slice(e + 3);
+    }
 
     processed = processed
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+      .replace(/\x60([^\x60]+)\x60/g, '<code class="inline-code">$1</code>')
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\n\n/g, '</p><p>')
       .replace(/\n/g, '<br>');
 
     processed = '<p>' + processed + '</p>';
-
-    codeBlocks.forEach((html, idx) => {
-      processed = processed.replace(`@@CODEBLOCK_${idx}@@`, html);
-    });
-
+    codeBlocks.forEach((html, idx) => { processed = processed.replace(`@@CODEBLOCK_${idx}@@`, html); });
     return processed;
   }
 
+  function buildSystemInstruction() {
+    const nowStr = new Date().toLocaleString(siteLang === 'en' ? 'en-US' : 'ru-RU', { dateStyle: 'full', timeStyle: 'short' });
+    const langRule = siteLang === 'en' ? 'Always reply in English clearly and helpfully.' : 'Всегда отвечай на русском языке чётко и понятно.';
+    let modeRule = 'Отвечай глубоко, логично и максимально точно.';
+    if (aiMode === 'Обычный') modeRule = 'Отвечай просто, коротко и по делу.';
+    else if (aiMode === 'Умный') modeRule = 'Отвечай развёрнуто, с полезными примерами и деталями.';
+    return `Ты — ИИ-ассистент DanyaM AI. ${langRule} ${modeRule} Текущая дата и время: ${nowStr}.`;
+  }
+
+  applySettingsUI();
   async function askAI() {
     const rawQuery = queryInput.value.trim();
-    if (!rawQuery) return;
+    const currentImage = attachedImageBase64;
+    if (!rawQuery && !currentImage) return;
 
     if (isRecording && recognition) recognition.stop();
 
@@ -1151,52 +1655,52 @@ async function askDanyaMAI(promptText) {
     if (hero) hero.remove();
 
     queryInput.value = '';
+    clearAttachedImg();
     sendBtn.disabled = true;
 
     const userDiv = document.createElement('div');
     userDiv.className = 'user-msg';
-    userDiv.textContent = rawQuery;
+    if (currentImage) {
+      const imgEl = document.createElement('img');
+      imgEl.src = currentImage;
+      imgEl.style.cssText = 'max-width:200px; border-radius:12px; margin-bottom:6px; display:block;';
+      userDiv.appendChild(imgEl);
+    }
+    const textSpan = document.createElement('span');
+    textSpan.textContent = rawQuery || (siteLang === 'en' ? 'What is in this image?' : 'Что на этом изображении?');
+    userDiv.appendChild(textSpan);
     chatInner.appendChild(userDiv);
 
     const aiTurn = document.createElement('div');
     aiTurn.className = 'ai-turn';
-    aiTurn.innerHTML = `
-      <div class="thinking-pill">
-        <span class="thinking-text">Думаю ✨</span>
-      </div>
-    `;
+    aiTurn.innerHTML = `<div class="thinking-pill"><span class="thinking-text">Думаю ✨</span></div>`;
     chatInner.appendChild(aiTurn);
     chatArea.scrollTop = chatArea.scrollHeight;
 
-    const isAnyVideo = /(сделай|создай|сгенерируй|покажи|нарисуй).*(видео|анимац|мультик|гиф)|^видео\s/i.test(rawQuery);
-    const isPixel = /пиксел/i.test(rawQuery);
+    const userText = rawQuery || (siteLang === 'en' ? 'Describe this image in detail.' : 'Что изображено на этой картинке? Опиши подробно.');
+    const isAnyVideo = !currentImage && /(сделай|создай|сгенерируй|покажи|нарисуй|create|make).*(видео|анимац|мультик|гиф|video|anim)|^видео\s/i.test(userText);
+    const isPixel = /пиксел|pixel/i.test(userText);
 
     const isPixelVideoReq = isAnyVideo && isPixel;
     const isHdVideoReq = isAnyVideo && !isPixel;
-    const isPixelDrawReq = !isAnyVideo && isPixel;
-    const isHdDrawReq = !isAnyVideo && !isPixel && /(нарисуй|сделай|создай|покажи|изображ|картин|рисунок|арт|реалистич)/i.test(rawQuery);
+    const isPixelDrawReq = !currentImage && !isAnyVideo && isPixel;
+    const isHdDrawReq = !currentImage && !isAnyVideo && !isPixel && /(нарисуй|сделай|создай|покажи|изображ|картин|рисунок|арт|реалистич|draw|paint|image)/i.test(userText);
 
     const baseHost = 'https://text.' + 'pollinations.ai/';
     const thinkingTextEl = aiTurn.querySelector('.thinking-text');
 
     let isDone = false;
     let connectionDropped = false;
-    const timers = new Array();
+    const timers = [];
 
     if (isAnyVideo) {
       if (thinkingTextEl) thinkingTextEl.textContent = 'Читаю запрос... ✨';
-
       timers.push(setTimeout(() => {
-        if (!isDone && !connectionDropped && thinkingTextEl) {
-          thinkingTextEl.textContent = 'Рисую кадры... ✨';
-        }
+        if (!isDone && !connectionDropped && thinkingTextEl) thinkingTextEl.textContent = 'Рисую кадры... ✨';
       }, 8000));
-
       if (isHdVideoReq) {
         timers.push(setTimeout(() => {
-          if (!isDone && !connectionDropped && thinkingTextEl) {
-            thinkingTextEl.textContent = 'Создаю анимацию... ✨';
-          }
+          if (!isDone && !connectionDropped && thinkingTextEl) thinkingTextEl.textContent = 'Создаю анимацию... ✨';
         }, 55000));
       }
     } else if (isHdDrawReq) {
@@ -1217,26 +1721,28 @@ async function askDanyaMAI(promptText) {
       isDone = true;
       timers.forEach(id => clearTimeout(id));
     };
+
     try {
-      const nowStr = new Date().toLocaleString('ru-RU', { dateStyle: 'full', timeStyle: 'short' });
-      const dynamicSystem = systemPrompt + ' Текущая дата и время пользователя: ' + nowStr + '.';
+      const dynamicSystem = buildSystemInstruction();
       chatHistory[0] = { role: 'system', content: dynamicSystem };
 
-      let promptToSend = rawQuery;
+      let promptToSend = userText;
       if (isHdVideoReq) {
-        promptToSend = `Создай очень детализированную, красивую, плавную HD-анимацию (видео-сцену) на HTML5 Canvas 512x512 по запросу: "${rawQuery}". Тебе переданы переменные ctx, w=512, h=512 и время в секундах t (функция вызывается 60 раз в секунду). Используй градиенты неба/фона, тени, блики, плавное движение объектов от Math.sin(t) и Math.cos(t), частицы и богатую цветовую палитру. Верни короткую подпись на русском и чистый JS-код внутри \`\`\`hdvideo ... \`\`\` без тегов HTML и без requestAnimationFrame.`;
+        promptToSend = `Создай красивую, плавную HD-анимацию на HTML5 Canvas 512x512 по запросу: "${userText}". Переменные ctx, w=512, h=512 и время t в секундах уже переданы. Используй градиенты, тени, блики, движение от Math.sin(t) и Math.cos(t). Верни короткую подпись и чистый JS-код внутри ${BT}hdvideo ... ${BT} без тегов HTML и без requestAnimationFrame.`;
       } else if (isPixelVideoReq) {
-        promptToSend = `Создай пиксельную анимацию из 4 кадров для "${rawQuery}". Верни короткую подпись на русском и блок \`\`\`video ... \`\`\` где 4 кадра по 12 строк на 12 символов, разделённые строкой ---, используя ТОЛЬКО буквы цветов: . (прозрачный), K (чёрный), W (белый), S (серый), R (красный), O (оранжевый), Y (жёлтый), G (зелёный), C (голубой), B (синий), P (фиолетовый), M (розовый), N (коричневый). Без лишних пояснений.`;
+        promptToSend = `Создай пиксельную анимацию из 4 кадров для "${userText}". Верни короткую подпись и блок ${BT}video ... ${BT} где 4 кадра по 12 строк на 12 символов, разделённые строкой ---, используя ТОЛЬКО буквы цветов: . K W S R O Y G C B P M N.`;
       } else if (isPixelDrawReq) {
-        promptToSend = `Нарисуй "${rawQuery}" в виде пиксель-арта 16x16. Верни короткую подпись на русском и блок \`\`\`pixel ... \`\`\` из 16 строк по 16 символов, используя ТОЛЬКО буквы цветов: . (прозрачный), K (чёрный), W (белый), S (серый), R (красный), O (оранжевый), Y (жёлтый), G (зелёный), C (голубой), B (синий), P (фиолетовый), M (розовый), N (коричневый). Без лишних пояснений.`;
+        promptToSend = `Нарисуй "${userText}" в виде пиксель-арта 16x16. Верни короткую подпись и блок ${BT}pixel ... ${BT} из 16 строк по 16 символов, используя ТОЛЬКО буквы цветов: . K W S R O Y G C B P M N.`;
       } else if (isHdDrawReq) {
-        promptToSend = `Нарисуй максимально детализированную, красивую, многослойную иллюстрацию на HTML5 Canvas размером 512x512 (переменные ctx, w=512, h=512 уже переданы) по запросу: "${rawQuery}". Используй линейные и радиальные градиенты, тени, блики, полупрозрачные слои, плавные кривые и множество мелких деталей. Верни короткую подпись на русском и чистый JS-код рисования внутри \`\`\`canvas ... \`\`\` без тегов HTML и без объявления ctx.`;
+        promptToSend = `Нарисуй детализированную иллюстрацию на HTML5 Canvas 512x512 (переменные ctx, w=512, h=512 уже переданы) по запросу: "${userText}". Используй градиенты, тени, блики и детали. Верни короткую подпись и чистый JS-код рисования внутри ${BT}canvas ... ${BT} без тегов HTML и без объявления ctx.`;
       }
 
-      const reqMessages = [...chatHistory, { role: 'user', content: promptToSend }];
-      if (reqMessages.length > 13) {
-        reqMessages.splice(1, reqMessages.length - 13);
-      }
+      const userPayload = currentImage
+        ? [{ type: 'text', text: promptToSend }, { type: 'image_url', image_url: { url: currentImage } }]
+        : promptToSend;
+
+      const reqMessages = [...chatHistory, { role: 'user', content: userPayload }];
+      if (reqMessages.length > 13) reqMessages.splice(1, reqMessages.length - 13);
 
       const startGenTime = Date.now();
       let aiReply = '';
@@ -1247,10 +1753,9 @@ async function askDanyaMAI(promptText) {
           cleanupTimers();
           return;
         }
-
         attempt++;
         try {
-          if (attempt % 2 === 1) {
+          if (attempt % 2 === 1 || currentImage) {
             const response = await fetch(baseHost, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -1292,57 +1797,43 @@ async function askDanyaMAI(promptText) {
       }
 
       cleanupTimers();
-      chatHistory.push({ role: 'user', content: rawQuery });
+      chatHistory.push({ role: 'user', content: userText });
       chatHistory.push({ role: 'assistant', content: aiReply });
-      if (chatHistory.length > 13) {
-        chatHistory = [chatHistory[0], ...chatHistory.slice(-12)];
+      if (chatHistory.length > 13) chatHistory = [chatHistory[0], ...chatHistory.slice(-12)];
+
+      const extracted = extractCodeBlock(aiReply);
+      let detectedMediaType = null;
+      if (extracted) {
+        if (isHdVideoReq) detectedMediaType = 'hdvideo';
+        else if (isPixelVideoReq) detectedMediaType = 'pixelvideo';
+        else if (isPixelDrawReq) detectedMediaType = 'pixelart';
+        else if (isHdDrawReq) detectedMediaType = 'hdart';
       }
 
-      const mediaMatch = aiReply.match(/```(?:hdvideo|canvas|js|javascript|video|pixel|txt|art)?\s*([^]*?)```/i);
-      const captionText = aiReply.replace(/```[^]*?```/g, '').trim() || 'Готово!';
+      aiTurn.innerHTML = `<div class="answer-card"><div class="answer-content">${formatResponse(detectedMediaType ? (extracted.caption || 'Готово!') : aiReply)}</div></div>`;
 
-      let statusLabel = '✓ Ответ готов';
-      if (isHdVideoReq && mediaMatch) statusLabel = '🎬 HD-видео готово (512×512 • 60 FPS)';
-      else if (isPixelVideoReq && mediaMatch) statusLabel = '👾 Пиксель-видео готово';
-      else if (isPixelDrawReq && mediaMatch) statusLabel = '👾 Пиксель-арт готов';
-      else if (isHdDrawReq && mediaMatch) statusLabel = '🖼️ Изображение готово (512×512)';
-
-      const isAnyMedia = (isHdVideoReq || isPixelVideoReq || isPixelDrawReq || isHdDrawReq) && mediaMatch;
-
-      aiTurn.innerHTML = `
-        <div class="final-modes">
-          <span class="mode-chip">${statusLabel}</span>
-          <span class="mode-chip">DanyaM AI</span>
-        </div>
-        <div class="answer-card">
-          <div class="answer-content">${formatResponse(isAnyMedia ? captionText : aiReply)}</div>
-        </div>
-      `;
-
-      if (mediaMatch) {
+      if (detectedMediaType && extracted) {
         const cardEl = aiTurn.querySelector('.answer-card');
-        if (isHdVideoReq) {
-          renderHdVideo(mediaMatch[1], cardEl);
-        } else if (isPixelVideoReq) {
-          const rawFrames = mediaMatch[1].split(/---+/).map(f => f.trim().split('\n')).filter(f => f.length >= 4);
+        if (detectedMediaType === 'hdvideo') renderHdVideo(extracted.code, cardEl);
+        else if (detectedMediaType === 'pixelvideo') {
+          const rawFrames = extracted.code.split(/---+/).map(f => f.trim().split('\n')).filter(f => f.length >= 4);
           renderPixelVideo(rawFrames, cardEl);
-        } else if (isPixelDrawReq) {
-          const lines = mediaMatch[1].split('\n');
-          renderPixelGrid(lines, cardEl);
-        } else if (isHdDrawReq) {
-          renderHdArt(mediaMatch[1], cardEl);
-        }
+        } else if (detectedMediaType === 'pixelart') renderPixelGrid(extracted.code.split('\n'), cardEl);
+        else if (detectedMediaType === 'hdart') renderHdArt(extracted.code, cardEl);
       }
 
+      savedTurns.push({
+        user: userText,
+        ai: aiReply,
+        mediaType: detectedMediaType,
+        mediaCode: extracted ? extracted.code : null
+      });
+      saveCurrentChatToArchive();
       chatArea.scrollTop = chatArea.scrollHeight;
 
     } catch (error) {
       cleanupTimers();
-      aiTurn.innerHTML = `
-        <div class="final-modes">
-          <span class="mode-chip">Не удалось отправить запрос. Проверьте интернет-соединение или текст в чате.</span>
-        </div>
-      `;
+      aiTurn.innerHTML = `<span class="mode-chip">Не удалось отправить запрос. Проверьте интернет-соединение или текст в чате.</span>`;
       chatArea.scrollTop = chatArea.scrollHeight;
     } finally {
       cleanupTimers();
