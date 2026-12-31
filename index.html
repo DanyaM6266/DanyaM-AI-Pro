@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>DanyaM AI</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 80 80'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23090d16'/%3E%3Cstop offset='100%25' stop-color='%2317153b'/%3E%3C/linearGradient%3E%3ClinearGradient id='neon' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2300f5d4'/%3E%3Cstop offset='50%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='80' height='80' rx='22' fill='url(%23bg)'/%3E%3Cpolygon points='40,7 69,23.5 69,56.5 40,73 11,56.5 11,23.5' fill='none' stroke='url(%23neon)' stroke-width='3'/%3E%3Cellipse cx='40' cy='40' rx='26' ry='10' transform='rotate(-35 40 40)' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cellipse cx='40' cy='40' rx='26' ry='10' transform='rotate(35 40 40)' fill='none' stroke='%23f472b6' stroke-width='2.2'/%3E%3Ccircle cx='40' cy='40' r='7' fill='%23ffffff'/%3E%3Ccircle cx='21' cy='27' r='3' fill='%2300f5d4'/%3E%3Ccircle cx='59' cy='53' r='3' fill='%23facc15'/%3E%3C/svg%3E">
   <style>
     :root {
       --bg-main: #0b0c10;
@@ -182,41 +183,40 @@
       background: var(--bg-card);
       border: 1px solid var(--border-subtle);
       color: var(--text-main);
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
-      font-size: 17px;
+      font-size: 18px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
     }
-    .brand { display: flex; align-items: center; gap: 8px; }
-    .brand-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--btn-bg);
-      color: var(--btn-text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 14px;
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: block;
+      flex-shrink: 0;
+      filter: drop-shadow(0 4px 12px rgba(99, 102, 241, 0.45));
     }
-    .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
+    .brand-name { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; }
 
     .side-drawer {
       display: none;
+      flex-direction: column;
+      justify-content: space-between;
       position: absolute;
-      top: 56px;
+      top: 62px;
       left: 16px;
       background: #181b24;
       border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 16px;
-      padding: 6px;
-      width: 225px;
-      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.55);
+      border-radius: 18px;
+      padding: 8px;
+      width: 235px;
+      min-height: 295px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
       z-index: 35;
     }
     .drawer-item {
@@ -235,6 +235,28 @@
       gap: 9px;
     }
     .drawer-item:hover { background: rgba(255, 255, 255, 0.1); }
+
+    .drawer-bottom-brand {
+      margin-top: 18px;
+      padding: 14px 10px 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.94;
+    }
+    .drawer-bottom-logo {
+      width: 66px;
+      height: 66px;
+      filter: drop-shadow(0 6px 16px rgba(0, 245, 212, 0.28));
+    }
+    .drawer-bottom-caption {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #9ca3af;
+    }
 
     .api-modal-backdrop {
       display: none;
@@ -425,7 +447,7 @@
     .theme-menu {
       display: none;
       position: absolute;
-      top: 56px;
+      top: 62px;
       right: 16px;
       background: #181b24;
       border: 1px solid rgba(255, 255, 255, 0.14);
@@ -468,7 +490,15 @@
       flex-direction: column;
       gap: 16px;
     }
-    .hero { text-align: center; margin: auto 0; padding: 45px 10px; }
+    .hero { text-align: center; margin: auto 0; padding: 38px 10px; }
+    .hero-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      margin: 0 auto 16px;
+      display: block;
+      filter: drop-shadow(0 12px 28px rgba(99, 102, 241, 0.45));
+    }
     .hero h1 { font-size: clamp(24px, 5vw, 32px); font-weight: 800; margin-bottom: 8px; }
     .hero p { color: var(--text-muted); font-size: 14px; }
 
@@ -703,15 +733,22 @@
     <div class="left-group">
       <button class="menu-toggle-btn" onclick="toggleSideDrawer()" title="Меню">☰</button>
       <div class="brand">
-        <div class="brand-icon">D</div>
+        <svg class="brand-logo danyam-core-svg" viewBox="0 0 80 80" xmlns="http://w3.org"></svg>
         <span class="brand-name">DanyaM AI</span>
       </div>
     </div>
 
     <div class="side-drawer" id="sideDrawer">
-      <button class="drawer-item" onclick="closeSideDrawer()" id="drawerChatLabel">💬 Чат</button>
-      <button class="drawer-item" onclick="openApiModal()" id="drawerApiLabel">🛅 API-ключ</button>
-      <button class="drawer-item" onclick="openSettingsModal()" id="drawerSettingsLabel">Настройки ✨ ⚙️</button>
+      <div>
+        <button class="drawer-item" onclick="closeSideDrawer()" id="drawerChatLabel">💬 Чат</button>
+        <button class="drawer-item" onclick="openApiModal()" id="drawerApiLabel">🛅 API-ключ</button>
+        <button class="drawer-item" onclick="openSettingsModal()" id="drawerSettingsLabel">Настройки ✨ ⚙️</button>
+      </div>
+
+      <div class="drawer-bottom-brand">
+        <svg class="drawer-bottom-logo danyam-core-svg" viewBox="0 0 80 80" xmlns="http://w3.org"></svg>
+        <span class="drawer-bottom-caption">DANYAM AI</span>
+      </div>
     </div>
 
     <div class="top-actions">
@@ -799,7 +836,6 @@
       </div>
     </div>
   </div>
-
   <div class="api-modal-backdrop" id="apiModalBackdrop" onclick="if(event.target===this) closeApiModal()">
     <div class="api-modal">
       <div class="api-modal-head">
@@ -823,6 +859,7 @@
   <main class="chat-area" id="chatArea">
     <div class="chat-inner" id="chatInner">
       <section class="hero" id="heroBlock">
+        <svg class="hero-logo danyam-core-svg" viewBox="0 0 80 80" xmlns="http://w3.org"></svg>
         <h1 id="heroTitle">Чем помочь сегодня?</h1>
         <p id="heroSub">ИИ-чат DanyaM AI • Текст, фото, код, HD-арт и видео</p>
       </section>
@@ -847,6 +884,11 @@
     </div>
   </div>
 <script>
+  document.querySelectorAll('.danyam-core-svg').forEach((svg, idx) => {
+    const uid = 'core_' + idx;
+    svg.innerHTML = `<defs><linearGradient id="bg_${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#090d16"/><stop offset="100%" stop-color="#17153b"/></linearGradient><linearGradient id="neon_${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#00f5d4"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><rect width="80" height="80" rx="22" fill="url(#bg_${uid})"/><polygon points="40,7 69,23.5 69,56.5 40,73 11,56.5 11,23.5" fill="none" stroke="url(#neon_${uid})" stroke-width="3"/><ellipse cx="40" cy="40" rx="26" ry="10" transform="rotate(-35 40 40)" fill="none" stroke="#38bdf8" stroke-width="2.2"/><ellipse cx="40" cy="40" rx="26" ry="10" transform="rotate(35 40 40)" fill="none" stroke="#f472b6" stroke-width="2.2"/><circle cx="40" cy="40" r="7" fill="#ffffff"/><circle cx="21" cy="27" r="3" fill="#00f5d4"/><circle cx="59" cy="53" r="3" fill="#facc15"/>`;
+  });
+
   sessionStorage.clear();
 
   let rememberTheme = localStorage.getItem('danyam_save_theme') === '1';
@@ -982,7 +1024,7 @@
   }
 
   function toggleSideDrawer() {
-    sideDrawer.style.display = sideDrawer.style.display === 'block' ? 'none' : 'block';
+    sideDrawer.style.display = sideDrawer.style.display === 'flex' ? 'none' : 'flex';
   }
   function closeSideDrawer() {
     sideDrawer.style.display = 'none';
@@ -1144,6 +1186,7 @@
     recognition = initRecognition();
     try { recognition.start(); } catch (e) {}
   }
+
   const BT = '\x60\x60\x60';
   const PIXEL_PALETTE = {
     '.': null, '_': null, ' ': null,
@@ -1487,12 +1530,15 @@
     const hero = document.createElement('section');
     hero.className = 'hero';
     hero.id = 'heroBlock';
+    const topLogo = document.querySelector('.brand-logo').cloneNode(true);
+    topLogo.setAttribute('class', 'hero-logo');
     const h1 = document.createElement('h1');
     h1.id = 'heroTitle';
     h1.textContent = isEn ? 'How can I help today?' : 'Чем помочь сегодня?';
     const p = document.createElement('p');
     p.id = 'heroSub';
     p.textContent = isEn ? 'DanyaM AI Chat • Text, photos, code, HD art & video' : 'ИИ-чат DanyaM AI • Текст, фото, код, HD-арт и видео';
+    hero.appendChild(topLogo);
     hero.appendChild(h1);
     hero.appendChild(p);
     chatInner.appendChild(hero);
@@ -1531,9 +1577,11 @@
       codeBlocks.push('<div class="code-box"><div class="code-head"><span>' + label + '</span><button class="copy-code-btn" onclick="copyCodeBlock(this)">Копировать</button></div><pre><code>' + safeCode + '</code></pre></div>');
       processed = processed.slice(0, s) + '@@CODEBLOCK_' + (codeBlocks.length - 1) + '@@' + processed.slice(e + 3);
     }
+    const tick = String.fromCharCode(96);
+    const inlineRx = new RegExp(tick + '([^' + tick + ']+)' + tick, 'g');
     processed = processed
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/\x60([^\x60]+)\x60/g, '<code class="inline-code">$1</code>')
+      .replace(inlineRx, '<code class="inline-code">$1</code>')
       .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
       .replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
     processed = '<p>' + processed + '</p>';
@@ -1550,7 +1598,7 @@
   }
 
   applySettingsUI();
-    async function askAI() {
+  async function askAI() {
     const rawQuery = queryInput.value.trim();
     const currentImage = attachedImageBase64;
     if (!rawQuery && !currentImage) return;
@@ -1626,33 +1674,49 @@
 
       const recentContext = chatHistory.slice(-4).map(m => (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.content).join('\n');
       const fullTextQuery = recentContext ? (recentContext + '\nПользователь: ' + promptToSend) : promptToSend;
-
       let aiReply = '';
 
-      for (let attempt = 1; attempt <= 3; attempt++) {
+      const channels = [
+        async () => {
+          const response = await fetch(baseHost, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              messages: [
+                { role: 'system', content: dynamicSystem },
+                {
+                  role: 'user',
+                  content: currentImage
+                    ? [{ type: 'text', text: promptToSend }, { type: 'image_url', image_url: { url: currentImage } }]
+                    : fullTextQuery
+                }
+              ],
+              model: 'openai',
+              seed: Math.floor(Math.random() * 100000)
+            })
+          });
+          if (!response.ok) throw new Error('Channel 1 failed');
+          return await response.text();
+        },
+        async () => {
+          const shortPrompt = fullTextQuery.slice(0, 900);
+          const url = baseHost + encodeURIComponent(shortPrompt) + '?system=' + encodeURIComponent(dynamicSystem) + '&seed=' + Math.floor(Math.random() * 100000);
+          const fallbackRes = await fetch(url);
+          if (!fallbackRes.ok) throw new Error('Channel 2 failed');
+          return await fallbackRes.text();
+        }
+      ];
+
+      for (const runChannel of channels) {
         if (!document.body.contains(aiTurn)) { cleanupTimers(); return; }
         try {
-          if (currentImage) {
-            const res = await fetch(baseHost + 'openai', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                messages: [
-                  { role: 'system', content: dynamicSystem },
-                  { role: 'user', content: [{ type: 'text', text: promptToSend }, { type: 'image_url', image_url: { url: currentImage } }] }
-                ],
-                model: 'openai'
-              })
-            });
-            if (res.ok) { aiReply = await res.text(); break; }
-          } else {
-            const getUrl = baseHost + encodeURIComponent(fullTextQuery.slice(0, 1400)) + '?model=openai&system=' + encodeURIComponent(dynamicSystem) + '&seed=' + Math.floor(Math.random() * 100000);
-            const res = await fetch(getUrl);
-            if (res.ok) { aiReply = await res.text(); break; }
+          const text = await runChannel();
+          if (text && text.trim().length > 0 && !text.includes('<!DOCTYPE')) {
+            aiReply = text;
+            break;
           }
         } catch (err) {
           if (isAnyVideo) thinkingTextEl.textContent = 'Загрузка видео... ✨';
-          await new Promise(r => setTimeout(r, 2000));
         }
       }
 
@@ -1703,4 +1767,3 @@
 
 </body>
 </html>
-
