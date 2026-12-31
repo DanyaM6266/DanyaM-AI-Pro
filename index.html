@@ -1036,7 +1036,7 @@
   }
 
   function updateSnippet(key) {
-    apiSnippetBox.textContent = 'const DANYAM_API_KEY = "' + key + '";\n\nasync function askDanyaMAI(promptText) {\n  const res = await fetch("https://gen." + "pollinations.ai/v1/chat/completions", {\n    method: "POST",\n    headers: { "Content-Type": "application/json", "Authorization": "Bearer YOUR_KEY" },\n    body: JSON.stringify({ model: "openai", messages: [{ role: "user", content: promptText }] })\n  });\n  const data = await res.json();\n  return data.choices[0].message.content;\n}';
+    apiSnippetBox.textContent = 'const DANYAM_API_KEY = "' + key + '";\n\nasync function askDanyaMAI(promptText) {\n  const res = await fetch("https://workers.dev", {\n    method: "POST",\n    headers: {\n      "Content-Type": "application/json",\n      "Authorization": "Bearer " + DANYAM_API_KEY\n    },\n    body: JSON.stringify({ messages: [{ role: "user", content: promptText }] })\n  });\n  const data = await res.json();\n  return data.reply;\n}';
   }
 
   function generateNewApiKey() {
@@ -1187,8 +1187,24 @@
   }
   const BT = '\x60\x60\x60';
 
+  function getDailyVideoCount() {
+    const today = new Date().toISOString().slice(0, 10);
+    if (localStorage.getItem('danyam_vid_date') !== today) {
+      localStorage.setItem('danyam_vid_date', today);
+      localStorage.setItem('danyam_vid_count', '0');
+      return 0;
+    }
+    return parseInt(localStorage.getItem('danyam_vid_count') || '0', 10);
+  }
+
+  function incrementDailyVideoCount() {
+    const count = getDailyVideoCount() + 1;
+    localStorage.setItem('danyam_vid_count', String(count));
+    return count;
+  }
+
   function cleanJsCanvasCode(rawCode) {
-    let code = rawCode.replace(/^[a-zA-Z0-9_-]+\s*\n/, '').trim();
+    let code = (rawCode || '').replace(/^[a-zA-Z0-9_-]+\s*\n/, '').trim();
     const openBrace = code.indexOf('{');
     const closeBrace = code.lastIndexOf('}');
     if (/^(function|const|let|var|\()/.test(code) && openBrace !== -1 && closeBrace > openBrace) {
@@ -1196,8 +1212,60 @@
     }
     return code;
   }
+  function drawFallbackScene(ctx, w, h, promptText, t) {
+    const p = (promptText || '').toLowerCase();
+    let c1 = '#090d16', c2 = '#312e81', c3 = '#38bdf8', accent = '#f472b6';
+    if (/огонь|лава|взрыв|солнц|жар|fire|lava/.test(p)) {
+      c1 = '#1c0502'; c2 = '#991b1b'; c3 = '#f97316'; accent = '#facc15';
+    } else if (/лес|природ|трав|дерев|джунгл|forest|nature/.test(p)) {
+      c1 = '#02170e'; c2 = '#065f46'; c3 = '#10b981'; accent = '#a7f3d0';
+    } else if (/океан|вод|мор|дожд|волн|ocean|water|sea/.test(p)) {
+      c1 = '#021024'; c2 = '#0369a1'; c3 = '#06b6d4'; accent = '#bae6fd';
+    } else if (/новый год|снег|елк|зима|snow|winter|2027/.test(p)) {
+      c1 = '#04130f'; c2 = '#14532d'; c3 = '#38bdf8'; accent = '#fde047';
+    }
 
-  function renderHdArt(jsDrawCode, containerEl) {
+    const grad = ctx.createRadialGradient(w * 0.5, h * 0.42, 40, w * 0.5, h * 0.5, w * 0.75);
+    grad.addColorStop(0, c2);
+    grad.addColorStop(0.6, c1);
+    grad.addColorStop(1, '#04060b');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    const sunGrad = ctx.createRadialGradient(w * 0.5, h * 0.38, 10, w * 0.5, h * 0.38, 220);
+    sunGrad.addColorStop(0, '#ffffff');
+    sunGrad.addColorStop(0.3, accent);
+    sunGrad.addColorStop(1, 'transparent');
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath();
+    ctx.arc(w * 0.5, h * 0.38, 220, 0, Math.PI * 2);
+    ctx.fill();
+
+    for (let layer = 0; layer < 4; layer++) {
+      ctx.fillStyle = layer === 3 ? '#050811' : (layer % 2 === 0 ? c1 : c2);
+      ctx.globalAlpha = 0.75 + layer * 0.06;
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 32) {
+        const y = h * (0.52 + layer * 0.1) + Math.sin(x * 0.008 + layer * 1.7 + t * 2.5) * (55 - layer * 8);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    for (let i = 0; i < 70; i++) {
+      const sx = (i * 173 + Math.sin(t + i) * 30 + w) % w;
+      const sy = (i * 293 - t * 60 + h * 10) % (h * 0.75);
+      ctx.fillStyle = i % 2 === 0 ? '#ffffff' : c3;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.5 + (i % 4), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  function renderCanvasPhoto(jsDrawCode, promptText, containerEl) {
     const box = document.createElement('div');
     box.className = 'pixel-art-box';
     box.style.width = '100%';
@@ -1210,17 +1278,23 @@
     bCtx.fillStyle = '#090d16';
     bCtx.fillRect(0, 0, 1024, 1024);
 
-    try {
-      const cleaned = cleanJsCanvasCode(jsDrawCode);
-      const drawFn = new Function('ctx', 'w', 'h', cleaned);
-      drawFn(bCtx, 1024, 1024);
-    } catch (e) {
-      return false;
+    let drawnOk = false;
+    if (jsDrawCode) {
+      try {
+        const cleaned = cleanJsCanvasCode(jsDrawCode);
+        const drawFn = new Function('ctx', 'w', 'h', cleaned);
+        drawFn(bCtx, 1024, 1024);
+        drawnOk = true;
+      } catch (e) {
+        drawnOk = false;
+      }
+    }
+    if (!drawnOk) {
+      drawFallbackScene(bCtx, 1024, 1024, promptText, 1.2);
     }
 
     const canvas = document.createElement('canvas');
     canvas.className = 'pixel-canvas';
-    canvas.style.imageRendering = 'auto';
     canvas.width = 1024;
     canvas.height = 1024;
     canvas.style.width = '100%';
@@ -1231,10 +1305,10 @@
 
     const saveBtn = document.createElement('button');
     saveBtn.className = 'pixel-save-btn';
-    saveBtn.textContent = '⬇ Скачать PNG (1024×1024)';
+    saveBtn.textContent = '⬇ Скачать фото (PNG 1024×1024)';
     saveBtn.onclick = () => {
       const link = document.createElement('a');
-      link.download = 'danyam-ai-1024x1024.png';
+      link.download = 'danyam-ai-photo-1024.png';
       link.href = buffer.toDataURL('image/png');
       link.click();
     };
@@ -1249,7 +1323,7 @@
       const step = 24;
       if (scanY < 1024) {
         ctx.drawImage(buffer, 0, scanY, 1024, step, 0, scanY, 1024, step);
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.6)';
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
         ctx.fillRect(0, Math.min(1020, scanY + step), 1024, 3);
         scanY += step;
         requestAnimationFrame(revealPixels);
@@ -1258,9 +1332,9 @@
       }
     }
     requestAnimationFrame(revealPixels);
-    return true;
   }
-  function renderHdVideo(jsAnimCode, containerEl) {
+
+  function renderCanvasVideo(jsAnimCode, promptText, containerEl) {
     const box = document.createElement('div');
     box.className = 'pixel-art-box';
     box.style.width = '100%';
@@ -1268,20 +1342,22 @@
 
     const canvas = document.createElement('canvas');
     canvas.className = 'pixel-canvas';
-    canvas.style.imageRendering = 'auto';
     canvas.width = 1024;
     canvas.height = 1024;
     canvas.style.width = '100%';
     canvas.style.height = 'auto';
-
     const ctx = canvas.getContext('2d');
-    let frameFn;
-    try {
-      const cleaned = cleanJsCanvasCode(jsAnimCode);
-      frameFn = new Function('ctx', 'w', 'h', 't', 'frame', cleaned);
-      frameFn(ctx, 1024, 1024, 0, 0);
-    } catch (e) {
-      return false;
+
+    let frameFn = null;
+    if (jsAnimCode) {
+      try {
+        const cleaned = cleanJsCanvasCode(jsAnimCode);
+        const testFn = new Function('ctx', 'w', 'h', 't', 'frame', cleaned);
+        testFn(ctx, 1024, 1024, 0, 0);
+        frameFn = testFn;
+      } catch (e) {
+        frameFn = null;
+      }
     }
 
     let startTime = performance.now();
@@ -1289,17 +1365,18 @@
     let alive = true;
 
     function loop(now) {
-      if (!alive || !document.body.contains(canvas)) {
-        alive = false;
-        return;
-      }
+      if (!alive || !document.body.contains(canvas)) { alive = false; return; }
       const t = (now - startTime) / 1000;
       frameCount++;
       ctx.save();
-      try {
-        frameFn(ctx, 1024, 1024, t, frameCount);
-      } catch (err) {
-        alive = false;
+      if (frameFn) {
+        try {
+          frameFn(ctx, 1024, 1024, t, frameCount);
+        } catch (err) {
+          frameFn = null;
+        }
+      } else {
+        drawFallbackScene(ctx, 1024, 1024, promptText, t);
       }
       ctx.restore();
       requestAnimationFrame(loop);
@@ -1311,7 +1388,7 @@
     recBtn.textContent = '🎥 Скачать видео (WebM)';
     recBtn.onclick = () => {
       if (!canvas.captureStream) return;
-      recBtn.textContent = '⏺ Запись 5 сек...';
+      recBtn.textContent = '⏺ Запись видео (5 сек)...';
       recBtn.disabled = true;
       const stream = canvas.captureStream(60);
       const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
@@ -1333,7 +1410,6 @@
     box.appendChild(canvas);
     box.appendChild(recBtn);
     containerEl.appendChild(box);
-    return true;
   }
   const sendBtn = document.getElementById('sendBtn');
   const chatArea = document.getElementById('chatArea');
@@ -1407,6 +1483,7 @@
       box.appendChild(row);
     });
   }
+
   function createAnswerCard(htmlContent) {
     const card = document.createElement('div');
     card.className = 'answer-card';
@@ -1441,8 +1518,8 @@
       chatInner.appendChild(aTurn);
 
       if (isMedia) {
-        if (turn.mediaType === 'hdvideo') renderHdVideo(extracted.code, cardEl);
-        else if (turn.mediaType === 'hdart') renderHdArt(extracted.code, cardEl);
+        if (turn.mediaType === 'hdvideo') renderCanvasVideo(extracted.code, turn.user, cardEl);
+        else if (turn.mediaType === 'hdart') renderCanvasPhoto(extracted.code, turn.user, cardEl);
       }
     });
     closeSettingsModal();
@@ -1597,7 +1674,17 @@
 
     const userText = rawQuery || (siteLang === 'en' ? 'Describe this image.' : 'Опиши это изображение.');
     const isVideoReq = !currentImage && /(сделай|создай|сгенерируй|покажи|нарисуй|create|make).*(видео|анимац|мультик|гиф|ролик|video|anim)|^видео\s/i.test(userText);
-    const isDrawReq = !currentImage && !isVideoReq && /(нарисуй|сделай|создай|покажи|изображ|картин|рисунок|арт|пиксел|реалистич|draw|paint|image|pixel)/i.test(userText);
+    const isDrawReq = !currentImage && !isVideoReq && /(нарисуй|сделай|создай|покажи|изображ|картин|рисунок|арт|фото|пиксел|реалистич|draw|paint|image|photo|pixel)/i.test(userText);
+    const isCodeReq = !currentImage && !isVideoReq && !isDrawReq && /(напиши|сделай|создай|исправь|почини|write|make|fix).*(код|скрипт|сайт|программ|функц|бот|игр|страниц|code|script)|(\bhtml\b|\bcss\b|\bjs\b|javascript|python|питон|c\+\+|php|sql|react|node)/i.test(userText);
+
+    if (isVideoReq && getDailyVideoCount() >= 10) {
+      aiTurn.innerHTML = '';
+      const limitCard = createAnswerCard(formatResponse('⛔ **Дневной лимит видео исчерпан (10 из 10).**\n\nВы уже создали 10 видео сегодня. Завтра лимит обновится, а генерация фото на холсте работает бесконечно!'));
+      aiTurn.appendChild(limitCard);
+      sendBtn.disabled = false;
+      chatArea.scrollTop = chatArea.scrollHeight;
+      return;
+    }
 
     let isDone = false;
     const timers = new Array();
@@ -1611,6 +1698,10 @@
       thinkingTextEl.textContent = 'Вчитываюсь в запрос... ✨';
       timers.push(setTimeout(() => { if (!isDone) thinkingTextEl.textContent = 'Рисую... ✨'; }, 5000));
       timers.push(setTimeout(() => { if (!isDone) thinkingTextEl.textContent = 'Собираю код... ✨'; }, 30000));
+    } else if (isCodeReq) {
+      thinkingTextEl.textContent = 'Разбираюсь с языком... ✨';
+      timers.push(setTimeout(() => { if (!isDone) thinkingTextEl.textContent = 'Пишу код... ✨'; }, 5000));
+      timers.push(setTimeout(() => { if (!isDone) thinkingTextEl.textContent = 'Смотрю настройки... ✨'; }, 20000));
     } else {
       thinkingTextEl.textContent = 'Думаю... ✨';
       timers.push(setTimeout(() => { if (!isDone) thinkingTextEl.textContent = 'Всё ещё думаю... ✨'; }, 10000));
@@ -1627,9 +1718,9 @@
       let promptToSend = userText;
 
       if (isVideoReq) {
-        promptToSend = 'Создай кинематографичную, сверхдинамичную анимацию на HTML5 Canvas 1024x1024 (переменные ctx, w=1024, h=1024, t в секундах и номер кадра frame уже переданы) по запросу: "' + userText + '". Сделай быструю смену сцен/ракурсов каждые 1.5 секунды через Math.floor(t / 1.5) % 3, добавь движение объектов, шлейфы частиц, световые лучи, градиенты и плавную камеру. Верни короткую подпись и чистый JS-код внутри ' + BT + 'hdvideo\n...\n' + BT + ' без тегов HTML и без requestAnimationFrame.';
+        promptToSend = 'Напиши чистый JavaScript-код для отрисовки одного кадра сверхдинамичной 60 FPS анимации на HTML5 Canvas 1024x1024 (переменные ctx, w=1024, h=1024, время t в секундах и номер кадра frame уже переданы) по запросу: "' + userText + '". Сделай быструю смену 3 сцен каждые 1.5 сек через Math.floor(t / 1.5) % 3, добавь градиентное небо/фон, объёмные фигуры, световые лучи, блики и движение частиц. Верни короткую подпись на русском и код строго внутри ' + BT + 'js\n...\n' + BT + ' без HTML.';
       } else if (isDrawReq) {
-        promptToSend = 'Нарисуй максимально детализированную иллюстрацию на HTML5 Canvas 1024x1024 (переменные ctx, w=1024, h=1024 уже переданы) по запросу: "' + userText + '". Используй сложные градиенты, объёмные тени, блики, текстуру, мелкие детали и богатую палитру (если просят пиксель-арт — рисуй крупными чёткими пикселями на сетке 1024x1024). Верни короткую подпись и чистый JS-код рисования внутри ' + BT + 'canvas\n...\n' + BT + ' без HTML.';
+        promptToSend = 'Напиши чистый JavaScript-код для рисования максимально красивой и детализированной иллюстрации на HTML5 Canvas 1024x1024 (переменные ctx, w=1024, h=1024 уже переданы) по запросу: "' + userText + '". Используй сложные линейные и радиальные градиенты, объёмные тени, блики, текстуры, звёзды/детали и насыщенную палитру. Верни короткую подпись на русском и код строго внутри ' + BT + 'js\n...\n' + BT + ' без HTML.';
       }
 
       const recentContext = chatHistory.slice(-4).map(m => (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.content).join('\n');
@@ -1662,31 +1753,38 @@
       const data = await response.json();
       const aiReply = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
 
-      if (!aiReply || aiReply.trim().length === 0) {
-        throw new Error('Empty reply');
-      }
+      if (!aiReply || aiReply.trim().length === 0) throw new Error('Empty reply');
 
       cleanupTimers();
       chatHistory.push({ role: 'user', content: userText });
       chatHistory.push({ role: 'assistant', content: aiReply });
 
       const extracted = extractCodeBlock(aiReply);
+      const canvasCode = extracted ? extracted.code : null;
       let detectedMediaType = null;
-      if (extracted) {
-        if (isVideoReq) detectedMediaType = 'hdvideo';
-        else if (isDrawReq) detectedMediaType = 'hdart';
-      }
 
       aiTurn.innerHTML = '';
-      const cardEl = createAnswerCard(formatResponse(detectedMediaType ? (extracted.caption || 'Готово!') : aiReply));
-      aiTurn.appendChild(cardEl);
 
-      if (detectedMediaType && extracted) {
-        if (detectedMediaType === 'hdvideo') renderHdVideo(extracted.code, cardEl);
-        else if (detectedMediaType === 'hdart') renderHdArt(extracted.code, cardEl);
+      if (isVideoReq) {
+        detectedMediaType = 'hdvideo';
+        const usedNow = incrementDailyVideoCount();
+        const left = 10 - usedNow;
+        const caption = (extracted && extracted.caption) ? extracted.caption : ('🎬 Видео создано: «' + userText + '»');
+        const cardEl = createAnswerCard(formatResponse(caption + '\n\nОсталось видео сегодня: **' + left + ' из 10**'));
+        aiTurn.appendChild(cardEl);
+        renderCanvasVideo(canvasCode, userText, cardEl);
+      } else if (isDrawReq) {
+        detectedMediaType = 'hdart';
+        const caption = (extracted && extracted.caption) ? extracted.caption : ('🖼️ Изображение 1024×1024: «' + userText + '»');
+        const cardEl = createAnswerCard(formatResponse(caption));
+        aiTurn.appendChild(cardEl);
+        renderCanvasPhoto(canvasCode, userText, cardEl);
+      } else {
+        const cardEl = createAnswerCard(formatResponse(aiReply));
+        aiTurn.appendChild(cardEl);
       }
 
-      savedTurns.push({ user: userText, ai: aiReply, mediaType: detectedMediaType, mediaCode: extracted ? extracted.code : null });
+      savedTurns.push({ user: userText, ai: aiReply, mediaType: detectedMediaType, mediaCode: canvasCode });
       saveCurrentChatToArchive();
       chatArea.scrollTop = chatArea.scrollHeight;
 
