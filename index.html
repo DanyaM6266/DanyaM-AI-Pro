@@ -1029,7 +1029,6 @@
   function closeSideDrawer() {
     sideDrawer.style.display = 'none';
   }
-
   function makeRandomKey() {
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
     let rand = '';
@@ -1038,7 +1037,7 @@
   }
 
   function updateSnippet(key) {
-    apiSnippetBox.textContent = 'const DANYAM_API_KEY = "' + key + '";\n\nasync function askDanyaMAI(promptText) {\n  const url = "https://text." + "pollinations.ai/" + encodeURIComponent(promptText);\n  const res = await fetch(url);\n  return await res.text();\n}';
+    apiSnippetBox.textContent = 'const DANYAM_API_KEY = "' + key + '";\n\nasync function askDanyaMAI(promptText) {\n  const res = await fetch("https://text." + "pollinations.ai/", {\n    method: "POST",\n    headers: { "Content-Type": "application/json" },\n    body: JSON.stringify({ messages: [{ role: "user", content: promptText }], model: "openai" })\n  });\n  return await res.text();\n}';
   }
 
   function generateNewApiKey() {
@@ -1077,6 +1076,7 @@
     btn.textContent = '✓ Код скопирован!';
     setTimeout(() => { btn.textContent = 'Скопировать код для сайта'; }, 1800);
   }
+
   const themeMenu = document.getElementById('themeMenu');
   const bgWatermark = document.getElementById('bgWatermark');
   const snowLayer = document.getElementById('snowLayer');
@@ -1186,7 +1186,6 @@
     recognition = initRecognition();
     try { recognition.start(); } catch (e) {}
   }
-
   const BT = '\x60\x60\x60';
   const PIXEL_PALETTE = {
     '.': null, '_': null, ' ': null,
@@ -1375,7 +1374,6 @@
     containerEl.appendChild(box);
     return true;
   }
-
   const sendBtn = document.getElementById('sendBtn');
   const chatArea = document.getElementById('chatArea');
   const chatInner = document.getElementById('chatInner');
@@ -1646,8 +1644,6 @@
     const isPixelDrawReq = !currentImage && !isAnyVideo && isPixel;
     const isHdDrawReq = !currentImage && !isAnyVideo && !isPixel && /(нарисуй|сделай|создай|покажи|изображ|картин|рисунок|арт|реалистич|draw|paint|image)/i.test(userText);
 
-    const baseHost = 'https://text.' + 'pollinations.ai/';
-
     let isDone = false;
     const timers = [];
     timers.push(setTimeout(() => { if (!isDone) thinkingTextEl.textContent = isAnyVideo ? 'Рисую кадры... ✨' : 'Всё ещё думаю... ✨'; }, 5000));
@@ -1674,53 +1670,33 @@
 
       const recentContext = chatHistory.slice(-4).map(m => (m.role === 'user' ? 'Пользователь: ' : 'Ассистент: ') + m.content).join('\n');
       const fullTextQuery = recentContext ? (recentContext + '\nПользователь: ' + promptToSend) : promptToSend;
-      let aiReply = '';
+      const response = await fetch('https://text.' + 'pollinations.ai/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          messages: [
+            { role: 'system', content: dynamicSystem },
+            {
+              role: 'user',
+              content: currentImage
+                ? [
+                    { type: 'text', text: promptToSend },
+                    { type: 'image_url', image_url: { url: currentImage } }
+                  ]
+                : fullTextQuery
+            }
+          ],
+          model: 'openai',
+          seed: Math.floor(Math.random() * 100000)
+        })
+      });
 
-      const channels = [
-        async () => {
-          const response = await fetch(baseHost, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              messages: [
-                { role: 'system', content: dynamicSystem },
-                {
-                  role: 'user',
-                  content: currentImage
-                    ? [{ type: 'text', text: promptToSend }, { type: 'image_url', image_url: { url: currentImage } }]
-                    : fullTextQuery
-                }
-              ],
-              model: 'openai',
-              seed: Math.floor(Math.random() * 100000)
-            })
-          });
-          if (!response.ok) throw new Error('Channel 1 failed');
-          return await response.text();
-        },
-        async () => {
-          const shortPrompt = fullTextQuery.slice(0, 900);
-          const url = baseHost + encodeURIComponent(shortPrompt) + '?system=' + encodeURIComponent(dynamicSystem) + '&seed=' + Math.floor(Math.random() * 100000);
-          const fallbackRes = await fetch(url);
-          if (!fallbackRes.ok) throw new Error('Channel 2 failed');
-          return await fallbackRes.text();
-        }
-      ];
+      if (!response.ok) throw new Error('Request failed');
+      const aiReply = await response.text();
 
-      for (const runChannel of channels) {
-        if (!document.body.contains(aiTurn)) { cleanupTimers(); return; }
-        try {
-          const text = await runChannel();
-          if (text && text.trim().length > 0 && !text.includes('<!DOCTYPE')) {
-            aiReply = text;
-            break;
-          }
-        } catch (err) {
-          if (isAnyVideo) thinkingTextEl.textContent = 'Загрузка видео... ✨';
-        }
+      if (!aiReply || aiReply.trim().length === 0 || aiReply.includes('<!DOCTYPE')) {
+        throw new Error('Empty reply');
       }
-
-      if (!aiReply || aiReply.trim().length === 0) throw new Error('Empty reply');
 
       cleanupTimers();
       chatHistory.push({ role: 'user', content: userText });
