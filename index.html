@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DanyaM AI Pro</title>
+  <style>
+    :root {
+      --bg-main: #0b0c10;
+      --bg-card: #14161d;
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-main);
+      background-image: radial-gradient(circle at 50% -15%, rgba(255, 255, 255, 0.06), transparent 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 16px 60px;
+    }
+
+    .container { width: 100%; max-width: 720px; }
+
+    /* Шапка */
+    .topbar {
+      display: flex;
+      align-items: center;
+      margin-bottom: 44px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+    }
+    .brand-name { font-size: 19px; font-weight: 700; letter-spacing: -0.3px; }
+    .pro-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #e5e7eb;
+    }
+
+    /* Заголовок */
+    .hero { text-align: center; margin-bottom: 28px; }
+    .hero h1 {
+      font-size: clamp(26px, 5vw, 34px);
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    .hero p { color: var(--text-muted); font-size: 14px; }
+    /* Поле ввода */
+    .search-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .search-wrapper:focus-within { border-color: rgba(255, 255, 255, 0.25); }
+    .input-row { display: flex; align-items: center; gap: 10px; }
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-size: 16px;
+      padding: 10px 8px;
+      outline: none;
+    }
+    .send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: #ffffff;
+      color: #000000;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Табличка "Думаю ✨" — серая плашка, чёрные буквы с плавной анимацией */
+    .thinking-wrap {
+      display: none;
+      margin-top: 22px;
+    }
+    .thinking-pill {
+      display: inline-flex;
+      align-items: center;
+      background: #d1d5db;
+      padding: 9px 16px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+    .thinking-text {
+      font-size: 15px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #000000 0%, #000000 35%, #737373 50%, #000000 65%, #000000 100%);
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShimmer 1.6s linear infinite;
+    }
+    @keyframes textShimmer {
+      0% { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+
+    /* Финальные моды (становятся серыми) */
+    .final-modes {
+      display: none;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .mode-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      background: #262932;
+      color: #8b919e;
+      border: 1px solid #323642;
+      transition: all 0.4s ease;
+    }
+
+    /* Карточка ответа */
+    .answer-card {
+      display: none;
+      margin-top: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .answer-content {
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: #e5e7eb;
+    }
+    .answer-content p { margin-bottom: 12px; }
+    .answer-content p:last-child { margin-bottom: 0; }
+    .answer-content strong { color: #ffffff; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">D</div>
+      <span class="brand-name">DanyaM AI</span>
+      <span class="pro-badge">Pro</span>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Чем помочь сегодня?</h1>
+    <p>Персональный ассистент DanyaM AI Pro</p>
+  </section>
+
+  <div class="search-wrapper">
+    <div class="input-row">
+      <input type="text" id="queryInput" class="search-input" placeholder="Напишите запрос..." autocomplete="off" />
+      <button id="sendBtn" class="send-btn" onclick="askAI()">↑</button>
+    </div>
+  </div>
+
+  <div id="thinkingWrap" class="thinking-wrap">
+    <div class="thinking-pill">
+      <span class="thinking-text">Думаю ✨</span>
+    </div>
+  </div>
+
+  <div id="finalModes" class="final-modes">
+    <span class="mode-chip">✓ Ответ готов</span>
+    <span class="mode-chip">DanyaM AI Pro</span>
+  </div>
+
+  <div id="answerCard" class="answer-card">
+    <div id="answerContent" class="answer-content"></div>
+  </div>
+</div>
+<script>
+  // ВСТАВЬТЕ ВАШ ТОКЕН HUGGING FACE В КАВЫЧКИ НИЖЕ:
+  const HF_TOKEN = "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";
+
+  const API_URL = "https://huggingface.co";
+
+  const queryInput = document.getElementById('queryInput');
+  const sendBtn = document.getElementById('sendBtn');
+  const thinkingWrap = document.getElementById('thinkingWrap');
+  const finalModes = document.getElementById('finalModes');
+  const answerCard = document.getElementById('answerCard');
+  const answerContent = document.getElementById('answerContent');
+
+  queryInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') askAI();
+  });
+
+  function formatResponse(text) {
+    let html = text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\n\n/g, '</p><p>')
+      .replace(/\n/g, '<br>');
+    return '<p>' + html + '</p>';
+  }
+
+  async function askAI() {
+    const rawQuery = queryInput.value.trim();
+    if (!rawQuery) return;
+
+    answerCard.style.display = 'none';
+    finalModes.style.display = 'none';
+    thinkingWrap.style.display = 'block';
+    sendBtn.disabled = true;
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': 'Bearer ' + HF_TOKEN,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'Qwen/Qwen2.5-72B-Instruct',
+          messages: [
+            {
+              role: 'system',
+              content: 'Ты — умный и дружелюбный ИИ-ассистент DanyaM AI Pro. Отвечай на русском языке чётко, понятно и структурированно.'
+            },
+            {
+              role: 'user',
+              content: rawQuery
+            }
+          ],
+          max_tokens: 900,
+          temperature: 0.6
+        })
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error?.message || 'Ошибка при обращении к нейросети');
+      }
+
+      const aiReply = data.choices[0].message.content;
+
+      thinkingWrap.style.display = 'none';
+      finalModes.style.display = 'flex';
+      answerContent.innerHTML = formatResponse(aiReply);
+      answerCard.style.display = 'block';
+
+    } catch (error) {
+      thinkingWrap.style.display = 'none';
+      finalModes.style.display = 'flex';
+      answerContent.innerHTML = '<p><strong>Ошибка:</strong> ' + error.message + '</p>';
+      answerCard.style.display = 'block';
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+</script>
+
+</body>
+</html>
