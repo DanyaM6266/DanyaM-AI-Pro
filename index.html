@@ -156,14 +156,7 @@
       font-weight: 900;
       font-size: 14px;
     }
-    .brand-name { font-size: 16px; font-weight: 700; }
-    .pro-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: rgba(128, 128, 128, 0.2);
-    }
+    .brand-name { font-size: 17px; font-weight: 700; letter-spacing: -0.3px; }
 
     .top-actions { display: flex; align-items: center; gap: 6px; }
     .top-btn {
@@ -273,11 +266,12 @@
     .mode-chip {
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 8px;
+      padding: 6px 12px;
+      border-radius: 10px;
       background: #262932;
-      color: #8b919e;
+      color: #9ca3af;
       border: 1px solid #323642;
+      line-height: 1.4;
     }
 
     .answer-card {
@@ -415,7 +409,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">✨</div>
+      <div class="brand-icon">D</div>
       <span class="brand-name">DanyaM AI</span>
     </div>
     <div class="top-actions">
@@ -436,7 +430,7 @@
     <div class="chat-inner" id="chatInner">
       <section class="hero" id="heroBlock">
         <h1>Чем помочь сегодня?</h1>
-        <p>ИИ-чат DanyaM AI Pro • Нажми 🎙️ для голоса</p>
+        <p>ИИ-чат DanyaM AI • Нажми 🎙️ для голоса</p>
       </section>
     </div>
   </main>
@@ -575,7 +569,7 @@
 
   function formatResponse(text) {
     const codeBlocks = [];
-        let processed = text.replace(/```([a-zA-Z0-9_-]*)\s*([^]*?)```/g, (_, lang, code) => {
+    let processed = text.replace(/```([a-zA-Z0-9_-]*)\s*([^]*?)```/g, (_, lang, code) => {
       const safeCode = code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       const label = lang || 'code';
       const blockHtml = `
@@ -636,33 +630,61 @@
     chatInner.appendChild(aiTurn);
     chatArea.scrollTop = chatArea.scrollHeight;
 
+    const nowStr = new Date().toLocaleString('ru-RU', { dateStyle: 'full', timeStyle: 'short' });
+    const dynamicSystem = systemPrompt + ' Текущая дата и время пользователя: ' + nowStr + '.';
+    chatHistory[0] = { role: 'system', content: dynamicSystem };
+
     chatHistory.push({ role: 'user', content: rawQuery });
     if (chatHistory.length > 13) {
       chatHistory = [chatHistory[0], ...chatHistory.slice(-12)];
     }
 
     const baseHost = 'https://text.' + 'pollinations.ai/';
+    const thinkingTextEl = aiTurn.querySelector('.thinking-text');
 
     try {
       let aiReply = '';
-      try {
-        const response = await fetch(baseHost, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            messages: chatHistory,
-            model: 'openai',
-            seed: Math.floor(Math.random() * 100000)
-          })
-        });
-        if (!response.ok) throw new Error('POST error');
-        aiReply = await response.text();
-      } catch (e) {
-        const contextText = chatHistory.slice(-4).map(m => m.role + ': ' + m.content).join('\n');
-        const url = baseHost + encodeURIComponent(contextText) + '?seed=' + Math.floor(Math.random() * 100000);
-        const fallbackRes = await fetch(url);
-        if (!fallbackRes.ok) throw new Error('Сервер временно недоступен, попробуйте ещё раз');
-        aiReply = await fallbackRes.text();
+      const maxAttempts = 5;
+
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (thinkingTextEl) {
+          if (attempt === 2) {
+            thinkingTextEl.textContent = 'Всё ещё думаю... ✨';
+          } else if (attempt >= 3) {
+            thinkingTextEl.textContent = 'Поиск занимает чуть больше времени... ✨';
+          }
+        }
+
+        try {
+          if (attempt % 2 === 1) {
+            const response = await fetch(baseHost, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                messages: chatHistory,
+                model: 'openai',
+                seed: Math.floor(Math.random() * 100000)
+              })
+            });
+            if (!response.ok) throw new Error('Busy');
+            aiReply = await response.text();
+          } else {
+            const shortPrompt = rawQuery.slice(0, 600);
+            const url = baseHost + encodeURIComponent(shortPrompt) + '?system=' + encodeURIComponent(dynamicSystem) + '&seed=' + Math.floor(Math.random() * 100000);
+            const fallbackRes = await fetch(url);
+            if (!fallbackRes.ok) throw new Error('Busy');
+            aiReply = await fallbackRes.text();
+          }
+
+          if (aiReply && aiReply.trim().length > 0) {
+            break;
+          }
+        } catch (e) {
+          if (attempt === maxAttempts) {
+            throw new Error('Failed');
+          }
+          await new Promise(r => setTimeout(r, 1800));
+        }
       }
 
       chatHistory.push({ role: 'assistant', content: aiReply });
@@ -670,6 +692,7 @@
       aiTurn.innerHTML = `
         <div class="final-modes">
           <span class="mode-chip">✓ Ответ готов</span>
+          <span class="mode-chip">DanyaM AI</span>
         </div>
         <div class="answer-card">
           <div class="answer-content">${formatResponse(aiReply)}</div>
@@ -678,14 +701,13 @@
       chatArea.scrollTop = chatArea.scrollHeight;
 
     } catch (error) {
+      chatHistory.pop();
       aiTurn.innerHTML = `
         <div class="final-modes">
-          <span class="mode-chip">DanyaM AI Pro</span>
-        </div>
-        <div class="answer-card">
-          <div class="answer-content"><p><strong>Ошибка:</strong> ${error.message}</p></div>
+          <span class="mode-chip">Не удалось отправить запрос. Проверьте интернет-соединение или текст в чате.</span>
         </div>
       `;
+      chatArea.scrollTop = chatArea.scrollHeight;
     } finally {
       sendBtn.disabled = false;
     }
